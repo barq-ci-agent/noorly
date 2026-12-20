@@ -124,3 +124,10 @@ html[data-theme=dark] .tz-g.on{color:var(--gold2)}
   .adh-in{max-width:560px}
   .cs{left:0;right:0;margin:0 auto;max-width:560px}
 }
+
+/* --- ضبط كارت الصلاة: العدّاد ما يتخطاش حدود الكارت --- */
+.pmain{flex-wrap:nowrap;align-items:center;gap:10px}
+.cdw{flex:1 1 auto;min-width:0}
+.cdn{font-size:clamp(28px,8.4vw,40px)!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:720px){.cdn{font-size:clamp(32px,3.4vw,44px)!important}}
+.pcard .adh{flex:0 0 auto}

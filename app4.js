@@ -344,9 +344,9 @@ async function viewPrayer() {
       <div class="h">التنبيهات</div>
       <div class="card">
         <label class="chk"><input type="checkbox" id="rSabah" ${remCfg().sabah ? "checked" : ""}> تنبيه أذكار الصباح</label>
-        <input type="time" id="rSabahT" value="${remCfg().sabahT}" class="tin">
+        <button class="tin tpb" id="rSabahT" data-t="${remCfg().sabahT}">${t12(remCfg().sabahT)}</button>
         <label class="chk"><input type="checkbox" id="rMasaa" ${remCfg().masaa ? "checked" : ""}> تنبيه أذكار المساء</label>
-        <input type="time" id="rMasaaT" value="${remCfg().masaaT}" class="tin">
+        <button class="tin tpb" id="rMasaaT" data-t="${remCfg().masaaT}">${t12(remCfg().masaaT)}</button>
         <label class="chk"><input type="checkbox" id="rWird" ${remCfg().wird ? "checked" : ""}> تذكير ورد القرآن</label>
         <button class="btn sm ghost" id="rTest" style="margin-top:10px">${svg("bell")} جرّب تنبيه دلوقتي</button>
         <div class="cap" style="margin-inline:0">التنبيه بيوصل والتطبيق مفتوح أو في الخلفية. لو التطبيق مقفول خالص، المتصفحات ما بتبعتش تنبيه من غير سيرفر إشعارات — ده اللي تطبيق الأندرويد هيحله.</div>
@@ -380,8 +380,8 @@ async function viewPrayer() {
     $("#rSabah").onchange = e => saveRem({ sabah: e.target.checked });
     $("#rMasaa").onchange = e => saveRem({ masaa: e.target.checked });
     $("#rWird").onchange = e => saveRem({ wird: e.target.checked });
-    $("#rSabahT").onchange = e => saveRem({ sabahT: e.target.value || "06:00" });
-    $("#rMasaaT").onchange = e => saveRem({ masaaT: e.target.value || "17:30" });
+    $("#rSabahT").onclick = () => timeSheet($("#rSabahT").dataset.t, v => { $("#rSabahT").dataset.t = v; $("#rSabahT").textContent = t12(v); saveRem({ sabahT: v }); });
+    $("#rMasaaT").onclick = () => timeSheet($("#rMasaaT").dataset.t, v => { $("#rMasaaT").dataset.t = v; $("#rMasaaT").textContent = t12(v); saveRem({ masaaT: v }); });
     $("#rTest").onclick = async () => {
       if ("Notification" in window && Notification.permission !== "granted") { try { await Notification.requestPermission(); } catch (e) {} }
       try { notifyNow("نورلي", "ده شكل التنبيه — بيوصلك في وقته لو التطبيق مفتوح أو في الخلفية."); } catch (e) { toast("الإشعارات مش مسموحة في المتصفح ده"); }
@@ -615,6 +615,7 @@ function homeTop() {
       <a href="#/azkar/duas"><b>أدعية</b><small>${azDone("duas")} من ${azTotal("duas")}</small></a>
     </div>
   </section>
+  ${moodCard()}
   <section class="card trk" id="trk"><div class="trkh"><b>${svg("check")} صلواتك اليومية (${AR(n5)}/٥)</b><span class="bd fl">${svg("flame")} ${AR(ps.st)} يوم</span><span class="bd pt">${svg("star")} ${AR(ps.pts)} نقطة</span></div>
    <div class="trkr">${PT.map(([n], i) => `<button class="tk ${tr[i] ? "on" : ""}" data-i="${i}" aria-pressed="${!!tr[i]}"><i>${tr[i] ? svg("check") : ""}</i><span>${n}</span></button>`).join("")}</div></section>`;
 }

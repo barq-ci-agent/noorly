@@ -180,3 +180,46 @@ html[data-theme=dark] .zr{color:var(--gold2)}
   #mn.home > .htop,#mn.home > .occ-card,#mn.home > .grid2,#mn.home > .spaces,#mn.home > .shelf,#mn.home > .sh2,#mn.home > .ad{grid-column:1/-1}
   #mn.home > .az-card{max-width:none}
 }
+
+/* ===== حاسس بإيه؟ ===== */
+.mood-card{background:var(--card,#16211c);border:1px solid var(--line,#243029);border-radius:18px;padding:14px 14px 12px;margin:0 0 14px}
+.mood-card .az-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mood-card .az-h b{display:flex;align-items:center;gap:7px;font-size:15px}
+.mood-card .az-h b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.mood-card .az-h small{font-size:11.5px;opacity:.55}
+.mood-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.mood-row::-webkit-scrollbar{display:none}
+.mood-row a{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);font-size:13px;color:inherit;text-decoration:none;white-space:nowrap}
+.mood-row a:active{transform:scale(.97)}
+.mood-row.wide{flex-wrap:wrap;overflow:visible;margin:0 0 20px}
+[data-theme="light"] .mood-card{background:#fff;border-color:#e4e8e3}
+[data-theme="light"] .mood-row a{background:#f3f6f2;border-color:#e4e8e3}
+
+.phead{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
+.phead .ph-t b{display:block;font-size:17px}
+.phead .ph-t small{font-size:12px;opacity:.6}
+.mood-list{display:flex;flex-direction:column;gap:12px}
+.mood-v{background:var(--card,#16211c);border:1px solid var(--line,#243029);border-radius:16px;padding:16px 16px 12px}
+.mood-v p{margin:0;font-family:"Amiri Quran","Amiri",serif;font-size:19px;line-height:2.05;text-align:right}
+.mood-v.dua p{font-family:"Amiri Quran","Amiri",serif;font-size:17px;line-height:2}
+.mv-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:11.5px;opacity:.6}
+.mv-f a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;opacity:.85}
+.mood-foot{display:flex;gap:8px;margin:16px 0 6px}
+[data-theme="light"] .mood-v{background:#fff;border-color:#e4e8e3}
+
+/* ===== منتقي الوقت العربي ===== */
+.tpb{width:100%;text-align:center;font-variant-numeric:tabular-nums;direction:rtl;font-family:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#243029);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
+.tsc{padding:16px 16px 18px}
+.ts-big{display:flex;align-items:baseline;justify-content:center;gap:2px;font-variant-numeric:tabular-nums;margin:6px 0 14px}
+.ts-big span{font-size:40px;font-weight:600;line-height:1}
+.ts-big i{font-style:normal;font-size:34px;opacity:.5}
+.ts-big em{font-style:normal;font-size:15px;margin-inline-start:6px;opacity:.7}
+.ts-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ts-col small{display:block;font-size:11px;opacity:.55;margin-bottom:6px;text-align:center}
+.ts-list{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;padding:2px}
+.ts-list button{padding:8px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.05);color:inherit;font-size:15px;font-variant-numeric:tabular-nums;cursor:pointer}
+.ts-list button.on{background:#2f6b4f;color:#fff;border-color:#3c8563}
+.ts-ap{display:flex;gap:8px;margin-top:12px}
+.ts-ap button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line,#243029);background:rgba(255,255,255,.04);color:inherit;font-size:15px;cursor:pointer}
+.ts-ap button.on{background:#2f6b4f;color:#fff;border-color:#3c8563}
+[data-theme="light"] .ts-list button,[data-theme="light"] .ts-ap button,[data-theme="light"] .tpb{background:#f3f6f2;border-color:#e4e8e3}

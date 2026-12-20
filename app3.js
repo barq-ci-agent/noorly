@@ -16,7 +16,8 @@ async function viewAccount() {
    <div class="h">المظهر</div>
    <label class="chk"><input type="checkbox" id="dk" ${theme === "dark" ? "checked" : ""}> الوضع الليلي</label>
    <div class="h">التطبيق</div>
-   <div class="cap" id="nupd">${window.AndroidNative ? "بيتحقق من التحديثات…" : "نسخة الويب — بتتحدث لوحدها مع كل فتحة"}</div>`;
+   <div class="cap" id="nupd">${window.AndroidNative ? "بيتحقق من التحديثات…" : "نسخة الويب — بتتحدث لوحدها مع كل فتحة"}</div>
+   <div id="nupd2"></div>`;
   const legal = `<div class="cap" style="margin:14px 0 0"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a></div>`;
   const saveSettings = () => {
     $("#wg").onchange = $("#wt").onchange = () => { const c = wird(); c.goal = clamp(+$("#wg").value || 4, 1, 60); c.time = $("#wt").value || "05:30"; store.set("wird", c); toast("تم الحفظ"); };

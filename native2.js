@@ -42,8 +42,27 @@
     const b = document.getElementById("nupdNow");
     if (b) b.onclick = ev => { ev.preventDefault(); try { A.checkUpdate(); } catch (e) {} el.textContent = "بيتحقق…"; setTimeout(paintUpdate, 5000); };
   }
-  window.addEventListener("hashchange", () => setTimeout(paintUpdate, 700));
+  function paintAppUpdate() {
+    const box = document.getElementById("nupd2");
+    if (!box) return;
+    let info = null;
+    try { info = JSON.parse(A.updateInfo()); } catch (e) { return; }
+    if (!info || !info.available) { box.innerHTML = ""; return; }
+    box.innerHTML = `<div class="updbox"><b>تحديث متاح — نسخة ${info.version}</b><small>${info.notes || ""}</small><button class="btn sm" id="updGo">تحديث الآن</button></div>`;
+    const b = document.getElementById("updGo");
+    if (!b) return;
+    b.onclick = () => {
+      b.disabled = true; b.textContent = "بينزّل…";
+      let p = "";
+      try { p = A.downloadUpdate(); } catch (e) {}
+      if (!p) { b.disabled = false; b.textContent = "تحديث الآن"; toast("التنزيل فشل — اتأكد من النت وجرب تاني"); return; }
+      b.textContent = "كمّل التثبيت";
+      try { A.installUpdate(p); } catch (e) {}
+    };
+  }
+  window.addEventListener("hashchange", () => { setTimeout(paintUpdate, 700); setTimeout(paintAppUpdate, 900); });
   setTimeout(paintUpdate, 3500);
+  setTimeout(paintAppUpdate, 3800);
   setTimeout(() => { try { A.askNotifications(); } catch (e) {} push(); }, 2500);
   setTimeout(() => { try { const d = typeof dz === "function" ? dz() : { on: false, min: 60 }; A.setAdhkar(!!d.on, +d.min || 60); } catch (e) {} }, 3000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) push(); });

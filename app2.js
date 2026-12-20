@@ -1,5 +1,5 @@
 "use strict";
-/* سكينة: الحسابات، المزامنة، الرئيسية، المكتبة، الرفع، المراجعة، التذكير */
+/* نورلي: الحسابات، المزامنة، الرئيسية، المكتبة، الرفع، المراجعة، التذكير */
 const SB = { url: "https://hcxgznflhxjjrasdpkbq.supabase.co", key: "sb_publishable_0xppC4lf99nFyszgX765Fw_I2NWB6Wn" };
 Object.assign(ICON, {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
@@ -111,17 +111,17 @@ function hifzToday() { const h = store.get("hifz", []); if (!h.length) return nu
 function shell() {
   $("#app").innerHTML = `<header id="hd"></header><main id="mn"></main><div id="mini"></div>
   <nav class="tabs" aria-label="التنقل">
-    <div class="side-brand">سكينة</div>
+    <div class="side-brand">نورلي</div>
     <a href="#/" data-t="home">${svg("home")}<span>الرئيسية</span></a>
     <a href="#/mushaf" data-t="mushaf">${svg("book")}<span>المصحف</span></a>
-    <a href="#/search" data-t="search">${svg("search")}<span>البحث</span></a>
-    <a href="#/library" data-t="library">${svg("lib")}<span>المكتبة</span></a>
+    <a href="#/prayer" data-t="prayer">${svg("clock")}<span>الصلاة</span></a>
+    <a href="#/tasbih" data-t="tasbih">${svg("beads")}<span>السبحة</span></a>
     <a href="#/account" data-t="account">${svg("user")}<span>حسابي</span></a>
     <div class="side-sep dk"></div>
-    <a href="#/prayer" data-t="prayer" class="dk">${svg("clock")}<span>مواقيت الصلاة</span></a>
-    <a href="#/calendar" data-t="calendar" class="dk">${svg("cal")}<span>التقويم الهجري</span></a>
+    <a href="#/search" data-t="search" class="dk">${svg("search")}<span>البحث</span></a>
+    <a href="#/library" data-t="library" class="dk">${svg("lib")}<span>المكتبة</span></a>
     <a href="#/azkar" data-t="azkar" class="dk">${svg("sun2")}<span>الأذكار</span></a>
-    <a href="#/tasbih" data-t="tasbih" class="dk">${svg("beads")}<span>السبحة</span></a>
+    <a href="#/calendar" data-t="calendar" class="dk">${svg("cal")}<span>التقويم الهجري</span></a>
     <a href="#/player" data-t="player" class="dk">${svg("headphones")}<span>المشغل</span></a>
     <a href="#/community" data-t="community" class="dk">${svg("users")}<span>تلاوات المجتمع</span></a>
     <a href="#/upload" data-t="upload" class="dk">${svg("mic")}<span>رفع تلاوة</span></a>

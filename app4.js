@@ -1,113 +1,350 @@
 "use strict";
-/* سكينة: مواقيت الصلاة (Aladhan)، الأذان، الأذكار، السبحة */
+/* نورلي — مواقيت الصلاة (حساب فلكي محلي بطريقة الهيئة المصرية العامة للمساحة)، الأذان، الأذكار، السبحة */
+
 Object.assign(ICON, {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   beads: '<circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="4.5" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="20" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/><circle cx="10" cy="19.5" r="2.2"/><circle cx="4.5" cy="14" r="2.2"/>',
-  sun2: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'
+  sun2: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  mosque: '<path d="M4 20v-6.5a8 8 0 0 1 16 0V20"/><path d="M2 20h20"/><path d="M12 6.2V4"/><path d="M9.5 20v-2.6a2.5 2.5 0 0 1 5 0V20"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/>',
+  vib: '<rect x="8.5" y="3.5" width="7" height="17" rx="2"/><path d="M4.5 9v6M19.5 9v6"/>',
+  snd: '<path d="M4 10v4h3l4 3V7L7 10z"/><path d="M16 9a4.2 4.2 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/>',
+  undo: '<path d="M4.5 9.5h9a4.5 4.5 0 0 1 0 9H8"/><path d="M8 5.5l-3.5 4 3.5 4"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
+  chart: '<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>',
+  plus: '<path d="M12 5.5v13M5.5 12h13"/>',
+  bell: '<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/>'
 });
-const PNAMES = [["Fajr", "الفجر"], ["Sunrise", "الشروق"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
-const PMETHODS = [[5, "الهيئة المصرية العامة للمساحة"], [4, "أم القرى (مكة المكرمة)"], [3, "رابطة العالم الإسلامي"], [2, "أمريكا الشمالية (ISNA)"], [1, "جامعة العلوم الإسلامية بكراتشي"], [8, "منطقة الخليج"], [9, "الكويت"], [10, "قطر"], [13, "تركيا (ديانت)"], [12, "اتحاد المنظمات الإسلامية بفرنسا"]];
-const defaultMethod = () => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if (/Cairo/.test(z)) return 5; if (/Riyadh|Mecca|Aden|Baghdad/.test(z)) return 4; if (/America/.test(z)) return 2; if (/Istanbul/.test(z)) return 13; } catch {} return 3; };
-const prCfg = () => Object.assign({ method: defaultMethod(), lat: null, lon: null, place: "", city: "", adhan: true, notify: false }, store.get("prayerCfg", {}));
-const two = n => String(n).padStart(2, "0");
-const ddmmyyyy = d => two(d.getDate()) + "-" + two(d.getMonth() + 1) + "-" + d.getFullYear();
-function tzNow(tz) {
-  const f = new Intl.DateTimeFormat("en-GB", { timeZone: tz || undefined, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const p = Object.fromEntries(f.formatToParts(new Date()).map(x => [x.type, x.value]));
-  return { d: `${p.day}-${p.month}-${p.year}`, s: (+p.hour % 24) * 3600 + +p.minute * 60 + +p.second, date: new Date(+p.year, +p.month - 1, +p.day) };
-}
-async function loadTimings(dateStr) {
-  const c = prCfg(); if (c.lat == null && !c.city) return null;
-  const key = [dateStr, c.lat, c.lon, c.city, c.method].join("|");
-  const cache = store.get("ptimes", {});
-  if (cache[key]) return cache[key];
-  const u = c.lat != null ? `https://api.aladhan.com/v1/timings/${dateStr}?latitude=${c.lat}&longitude=${c.lon}&method=${c.method}` : `https://api.aladhan.com/v1/timingsByAddress/${dateStr}?address=${encodeURIComponent(c.city)}&method=${c.method}`;
-  const j = await (await fetch(u)).json(); if (j.code !== 200) throw new Error("aladhan");
-  const t = j.data; const out = { timings: Object.fromEntries(PNAMES.map(([k]) => [k, (t.timings[k] || "").slice(0, 5)])), hijri: t.date.hijri, greg: t.date.gregorian, tz: t.meta.timezone };
-  const keys = Object.keys(cache); if (keys.length > 8) delete cache[keys[0]];
-  cache[key] = out; store.set("ptimes", cache); return out;
-}
-async function nextPrayer() {
-  const c = prCfg(); if (c.lat == null && !c.city) return null;
-  let tzGuess = (Object.values(store.get("ptimes", {})).slice(-1)[0] || {}).tz;
-  let now = tzNow(tzGuess); const today = await loadTimings(now.d); if (!today) return null;
-  now = tzNow(today.tz);
-  for (const [k, n] of PNAMES) { const [h, m] = today.timings[k].split(":").map(Number); const t = h * 3600 + m * 60; if (t > now.s) return { k, n, secs: t - now.s, today }; }
-  const tm = new Date(now.date); tm.setDate(tm.getDate() + 1); const tomorrow = await loadTimings(ddmmyyyy(tm)); const [h, m] = tomorrow.timings.Fajr.split(":").map(Number);
-  return { k: "Fajr", n: "الفجر", secs: 86400 - now.s + h * 3600 + m * 60, today };
-}
-const hms = s => { s = Math.max(0, Math.floor(s)); return AR(two(Math.floor(s / 3600)) + ":" + two(Math.floor(s % 3600 / 60)) + ":" + two(s % 60)); };
-const to12 = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "م" : "ص"; h = h % 12 || 12; return AR(h + ":" + two(m)) + " " + ap; };
 
-let adhanAudio = null;
-function playAdhan() { try { if (!adhanAudio) adhanAudio = new Audio("audio/adhan.mp3"); stopAll(); adhanAudio.currentTime = 0; return adhanAudio.play(); } catch (e) { return Promise.reject(e); } }
-let prTimer = null;
-async function schedulePrayer() {
-  clearTimeout(prTimer); const c = prCfg(); if (!c.notify && !c.adhan) return;
-  let np; try { np = await nextPrayer(); } catch { return; } if (!np) return;
-  prTimer = setTimeout(async () => {
-    const c2 = prCfg();
-    if (c2.notify) notifyNow(`حان وقت صلاة ${np.n}`, np.k === "Sunrise" ? "طلعت الشمس." : "حيّ على الصلاة.");
-    if (c2.adhan && np.k !== "Sunrise") playAdhan().catch(() => toast(`حان وقت صلاة ${np.n}`));
-    setTimeout(schedulePrayer, 2000);
-  }, Math.min(np.secs * 1000, 2147000000));
+/* ===== 1) محرك حساب المواقيت (فلكي، بدون إنترنت) ===== */
+const DEG = Math.PI / 180;
+const dsin = d => Math.sin(d * DEG), dcos = d => Math.cos(d * DEG), dtan = d => Math.tan(d * DEG);
+const darcsin = x => Math.asin(x) / DEG, darccos = x => Math.acos(x) / DEG;
+const darctan2 = (y, x) => Math.atan2(y, x) / DEG, darccot = x => Math.atan(1 / x) / DEG;
+const fixAngle = a => ((a % 360) + 360) % 360, fixHour = a => ((a % 24) + 24) % 24;
+
+function julianDay(y, m, d) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
 }
-async function fillStrip() {
-  const el = $("#pstrip"); if (!el) return;
-  try { const np = await nextPrayer(); if (!np) { el.innerHTML = `<div class="ic">${svg("pin")}</div><div><b>مواقيت الصلاة</b><small>حدد موقعك لعرض الصلاة القادمة</small></div><span class="go">${svg("left")}</span>`; return; }
-    const draw = () => { const e = $("#pstrip .cd"); if (!e) return clearInterval(el._t); np.secs--; e.textContent = hms(np.secs); }; clearInterval(el._t);
-    el.innerHTML = `<div class="ic">${svg("clock")}</div><div><b>صلاة ${np.n}</b><small>${to12(np.today.timings[np.k])} · ${AR(np.today.hijri.day)} ${np.today.hijri.month.ar} ${AR(np.today.hijri.year)}</small></div><span class="cd">${hms(np.secs)}</span>`;
-    el._t = setInterval(draw, 1000);
-  } catch { el.innerHTML = `<div class="ic">${svg("clock")}</div><div><b>مواقيت الصلاة</b><small>تعذر التحميل. تحقق من الاتصال.</small></div>`; }
+function sunPos(jd) {
+  const D = jd - 2451545.0;
+  const g = fixAngle(357.529 + 0.98560028 * D);
+  const q = fixAngle(280.459 + 0.98564736 * D);
+  const L = fixAngle(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g));
+  const e = 23.439 - 0.00000036 * D;
+  let RA = darctan2(dcos(e) * dsin(L), dcos(L)) / 15; RA = fixHour(RA);
+  return [darcsin(dsin(e) * dsin(L)), q / 15 - RA];
+}
+function solarNoon(jd, t) { return fixHour(12 - sunPos(jd + t)[1]); }
+function angleHour(angle, jd, t, ccw, lat) {
+  const decl = sunPos(jd + t)[0], noon = solarNoon(jd, t);
+  let x = (-dsin(angle) - dsin(decl) * dsin(lat)) / (dcos(decl) * dcos(lat));
+  x = Math.max(-1, Math.min(1, x));
+  const T = darccos(x) / 15;
+  return noon + (ccw ? -T : T);
+}
+function asrHour(factor, jd, t, lat) {
+  const decl = sunPos(jd + t)[0];
+  return angleHour(-darccot(factor + dtan(Math.abs(lat - decl))), jd, t, false, lat);
+}
+/* طريقة الهيئة المصرية العامة للمساحة: الفجر ١٩٫٥° — العشاء ١٧٫٥° — العصر ظل ١ */
+function rawTimes(y, m, d, lat, lon, tzH) {
+  const jd = julianDay(y, m, d) - lon / (15 * 24);
+  const t = {
+    Fajr: angleHour(19.5, jd, 5 / 24, true, lat),
+    Sunrise: angleHour(0.833, jd, 6 / 24, true, lat),
+    Dhuhr: solarNoon(jd, 12 / 24),
+    Asr: asrHour(1, jd, 13 / 24, lat),
+    Maghrib: angleHour(0.833, jd, 18 / 24, false, lat),
+    Isha: angleHour(17.5, jd, 18 / 24, false, lat)
+  };
+  const out = {};
+  for (const k in t) out[k] = fixHour(t[k] + tzH - lon / 15);
+  return out;
+}
+const two = n => String(n).padStart(2, "0");
+const hm = h => { const m = Math.round(h * 60); return two(Math.floor(m / 60) % 24) + ":" + two(m % 60); };
+
+function tzOffsetHours(date, tz) {
+  try {
+    const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const p = Object.fromEntries(f.formatToParts(date).map(x => [x.type, x.value]));
+    return (Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second) - date.getTime()) / 3600000;
+  } catch { return -new Date().getTimezoneOffset() / 60; }
+}
+function nowInTz(tz) {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const p = Object.fromEntries(f.formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day, s: ((+p.hour) % 24) * 3600 + +p.minute * 60 + +p.second };
+}
+function timesForDate(y, m, d, lat, lon, tz) {
+  const tzH = tzOffsetHours(new Date(Date.UTC(y, m - 1, d, 12, 0, 0)), tz);
+  const r = rawTimes(y, m, d, lat, lon, tzH);
+  const out = {}; for (const k in r) out[k] = hm(r[k]);
+  out.tzH = tzH;
+  return out;
+}
+
+/* المدن: مصر أولاً ثم مدن عربية وعالمية */
+const CITIES = [
+  ["طنطا", 30.7885, 31.0019, "Africa/Cairo"], ["القاهرة", 30.0444, 31.2357, "Africa/Cairo"], ["الجيزة", 30.0131, 31.2089, "Africa/Cairo"],
+  ["الإسكندرية", 31.2001, 29.9187, "Africa/Cairo"], ["بورسعيد", 31.2653, 32.3019, "Africa/Cairo"], ["السويس", 29.9668, 32.5498, "Africa/Cairo"],
+  ["المنصورة", 31.0409, 31.3785, "Africa/Cairo"], ["المحلة الكبرى", 30.9706, 31.1667, "Africa/Cairo"], ["كفر الشيخ", 31.1107, 30.9388, "Africa/Cairo"],
+  ["دمياط", 31.4165, 31.8133, "Africa/Cairo"], ["الزقازيق", 30.5877, 31.5020, "Africa/Cairo"], ["بنها", 30.4660, 31.1848, "Africa/Cairo"],
+  ["شبين الكوم", 30.5570, 31.0100, "Africa/Cairo"], ["دمنهور", 31.0341, 30.4682, "Africa/Cairo"], ["طنطا · سيدي عبد الله", 30.8000, 30.9900, "Africa/Cairo"],
+  ["الإسماعيلية", 30.6043, 32.2715, "Africa/Cairo"], ["بني سويف", 29.0661, 31.0994, "Africa/Cairo"], ["الفيوم", 29.3084, 30.8428, "Africa/Cairo"],
+  ["المنيا", 28.1099, 30.7503, "Africa/Cairo"], ["أسيوط", 27.1809, 31.1837, "Africa/Cairo"], ["سوهاج", 26.5591, 31.6957, "Africa/Cairo"],
+  ["قنا", 26.1551, 32.7160, "Africa/Cairo"], ["الأقصر", 25.6872, 32.6396, "Africa/Cairo"], ["أسوان", 24.0889, 32.8998, "Africa/Cairo"],
+  ["البحر الأحمر · الغردقة", 27.2579, 33.8116, "Africa/Cairo"], ["شرم الشيخ", 27.9158, 34.3300, "Africa/Cairo"], ["مرسى مطروح", 31.3543, 27.2373, "Africa/Cairo"],
+  ["العريش", 31.1316, 33.7984, "Africa/Cairo"], ["مكة المكرمة", 21.4225, 39.8262, "Asia/Riyadh"], ["المدينة المنورة", 24.5247, 39.5692, "Asia/Riyadh"],
+  ["الرياض", 24.7136, 46.6753, "Asia/Riyadh"], ["جدة", 21.4858, 39.1925, "Asia/Riyadh"], ["دبي", 25.2048, 55.2708, "Asia/Dubai"],
+  ["الدوحة", 25.2854, 51.5310, "Asia/Qatar"], ["الكويت", 29.3759, 47.9774, "Asia/Kuwait"], ["المنامة", 26.2285, 50.5860, "Asia/Bahrain"],
+  ["مسقط", 23.5880, 58.3829, "Asia/Muscat"], ["عمّان", 31.9454, 35.9284, "Asia/Amman"], ["القدس", 31.7683, 35.2137, "Asia/Jerusalem"],
+  ["غزة", 31.5017, 34.4668, "Asia/Gaza"], ["بيروت", 33.8938, 35.5018, "Asia/Beirut"], ["دمشق", 33.5138, 36.2765, "Asia/Damascus"],
+  ["بغداد", 33.3152, 44.3661, "Asia/Baghdad"], ["الخرطوم", 15.5007, 32.5599, "Africa/Khartoum"], ["طرابلس", 32.8872, 13.1913, "Africa/Tripoli"],
+  ["تونس", 36.8065, 10.1815, "Africa/Tunis"], ["الجزائر", 36.7538, 3.0588, "Africa/Algiers"], ["الرباط", 34.0209, -6.8416, "Africa/Casablanca"],
+  ["إستانبول", 41.0082, 28.9784, "Europe/Istanbul"], ["لندن", 51.5074, -0.1278, "Europe/London"], ["برلين", 52.5200, 13.4050, "Europe/Berlin"],
+  ["نيويورك", 40.7128, -74.0060, "America/New_York"], ["تورونتو", 43.6532, -79.3832, "America/Toronto"]
+];
+function nearestCity(lat, lon) {
+  let best = null, bd = 1e9;
+  for (const [n, la, lo, tz] of CITIES) {
+    const dy = (la - lat) * 111, dx = (lo - lon) * 111 * Math.cos(lat * DEG);
+    const d = dy * dy + dx * dx;
+    if (d < bd) { bd = d; best = { n, lat: la, lon: lo, tz }; }
+  }
+  return bd < 60 * 60 ? best : null;
+}
+const pcfg = () => Object.assign({ city: "طنطا", lat: 30.7885, lon: 31.0019, tz: "Africa/Cairo", adhan: true, notify: true, muezzin: "fakhri", vol: 0.9 }, store.get("pcfg", {}));
+const savePcfg = o => { store.set("pcfg", Object.assign(pcfg(), o)); };
+const PNAMES = [["Fajr", "الفجر"], ["Sunrise", "الشروق"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
+const FIVE = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
+const to12 = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "م" : "ص"; h = h % 12 || 12; return AR(h + ":" + two(m)) + " " + ap; };
+const hms = s => { s = Math.max(0, Math.floor(s)); return AR(two(Math.floor(s / 3600)) + ":" + two(Math.floor(s % 3600 / 60)) + ":" + two(s % 60)); };
+
+function dayTimes(y, m, d) { const c = pcfg(); return timesForDate(y, m, d, c.lat, c.lon, c.tz); }
+function nextPrayer() {
+  const c = pcfg(), now = nowInTz(c.tz), today = dayTimes(now.y, now.m, now.d);
+  for (const [k, n] of PNAMES) {
+    const [h, mi] = today[k].split(":").map(Number), s = h * 3600 + mi * 60;
+    if (s > now.s) return { k, n, secs: s - now.s, today, now, city: c.city };
+  }
+  const nd = new Date(Date.UTC(now.y, now.m - 1, now.d)); nd.setUTCDate(nd.getUTCDate() + 1);
+  const tm = dayTimes(nd.getUTCFullYear(), nd.getUTCMonth() + 1, nd.getUTCDate());
+  const [h, mi] = tm.Fajr.split(":").map(Number);
+  return { k: "Fajr", n: "الفجر", secs: 86400 - now.s + h * 3600 + mi * 60, today, now, city: c.city, tomorrow: true };
+}
+/* ===== 2) الأذان: المؤذنون، المشغل، شاشة الأذان ===== */
+const MUEZZINS = [
+  { id: "fakhri", n: "صباح فخري", d: "أذان شامي · صوت واسع", f: "audio/adhan-fakhri.mp3" },
+  { id: "aaqib", n: "عاقب عزيز", d: "أذان عذب · تسجيل نظيف", f: "audio/adhan-aaqib.mp3" },
+  { id: "hadi", n: "أذان هادئ", d: "تسجيل استوديو هادئ", f: "audio/adhan.mp3" }
+];
+const muezzinOf = id => MUEZZINS.find(m => m.id === id) || MUEZZINS[0];
+
+let adhAudio = null, adhPlaying = null, adhTimer = null, lastFired = "";
+
+function adhScreenHTML() {
+  return `<div class="adh-bg"></div>
+    <div class="adh-in">
+      <div class="adh-art">
+        <svg viewBox="0 0 240 150" class="adh-mosque" aria-hidden="true">
+          <circle cx="120" cy="46" r="26" class="adh-glow"/>
+          <path d="M120 14v-6" class="adh-line"/>
+          <path d="M40 150V96c0-16 12-26 24-26s24 10 24 26v54" class="adh-min"/>
+          <path d="M152 150V96c0-16 12-26 24-26s24 10 24 26v54" class="adh-min"/>
+          <path d="M78 150v-38c0-23 19-40 42-40s42 17 42 40v38" class="adh-dome"/>
+          <path d="M120 64V54" class="adh-line"/>
+          <path d="M2 150h236" class="adh-ground"/>
+        </svg>
+        <div class="adh-rays" aria-hidden="true"></div>
+      </div>
+      <div class="adh-k">حان الآن وقت صلاة</div>
+      <h2 id="adh-name">المغرب</h2>
+      <div class="adh-time" id="adh-time"></div>
+      <div class="adh-mz" id="adh-mz"></div>
+      <button class="adh-stop" id="adh-stop">${svg("stop")}<span>إيقاف الأذان</span></button>
+      <div class="adh-vol"><span>${svg("snd")}</span><input type="range" id="adh-vol" min="0" max="100" value="90" aria-label="مستوى الصوت"></div>
+      <button class="adh-x" id="adh-x">إغلاق الشاشة</button>
+    </div>`;
+}
+function adhEl() { return document.getElementById("adh"); }
+function openAdhScreen(prayerName, time, mz) {
+  let el = adhEl();
+  if (!el) { el = document.createElement("div"); el.id = "adh"; el.className = "adh"; document.body.appendChild(el); }
+  el.innerHTML = adhScreenHTML();
+  el.hidden = false;
+  document.getElementById("adh-name").textContent = prayerName;
+  document.getElementById("adh-time").textContent = time || "";
+  document.getElementById("adh-mz").textContent = mz || "";
+  document.getElementById("adh-stop").onclick = stopAdhan;
+  document.getElementById("adh-x").onclick = stopAdhan;
+  const v = document.getElementById("adh-vol");
+  v.value = Math.round(pcfg().vol * 100);
+  v.oninput = () => { savePcfg({ vol: v.value / 100 }); if (adhAudio) adhAudio.volume = v.value / 100; };
+  requestAnimationFrame(() => el.classList.add("on"));
+}
+function closeAdhScreen() {
+  const el = adhEl(); if (!el) return;
+  el.classList.remove("on");
+  setTimeout(() => { if (el && !el.classList.contains("on")) { el.hidden = true; el.innerHTML = ""; } }, 320);
+}
+function stopAdhan() {
+  try { if (adhAudio) { adhAudio.pause(); adhAudio.currentTime = 0; } } catch (e) {}
+  adhPlaying = null;
+  closeAdhScreen();
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+function playAdhan(mzId, prayerName, time) {
+  const mz = muezzinOf(mzId || pcfg().muezzin);
+  stopAdhan();
+  try {
+    adhAudio = new Audio(mz.f);
+    adhAudio.preload = "auto";
+    adhAudio.volume = Math.max(0, Math.min(1, pcfg().vol));
+    adhAudio.onended = () => { adhPlaying = null; closeAdhScreen(); };
+    const p = adhAudio.play();
+    if (p && p.catch) p.catch(() => { toast("اضغط تشغيل الأذان لبدء الصوت"); });
+    adhPlaying = mz.id;
+    openAdhScreen(prayerName || "الأذان", time || "", "أذان " + mz.n);
+    return true;
+  } catch (e) { toast("تعذر تشغيل الأذان"); return false; }
+}
+/* فحص كل ٢٠ ثانية: لو دخل وقت صلاة نشغّل الأذان ونبعت إشعار */
+function tickAdhan() {
+  const c = pcfg();
+  if (!c.adhan && !c.notify) return;
+  let np; try { np = nextPrayer(); } catch (e) { return; }
+  const now = nowInTz(c.tz), today = dayTimes(now.y, now.m, now.d);
+  for (const [k, n] of PNAMES) {
+    if (k === "Sunrise") continue;
+    const [h, mi] = today[k].split(":").map(Number), s = h * 3600 + mi * 60;
+    const diff = now.s - s;
+    const key = now.y + "-" + now.m + "-" + now.d + "-" + k;
+    if (diff >= 0 && diff < 50 && lastFired !== key) {
+      lastFired = key;
+      if (c.notify) { try { notifyNow("حان وقت صلاة " + n, "الله أكبر · " + to12(today[k])); } catch (e) {} }
+      if (c.adhan) playAdhan(c.muezzin, n, to12(today[k]));
+      return;
+    }
+  }
+}
+function startAdhanWatch() { clearInterval(adhTimer); adhTimer = setInterval(tickAdhan, 20000); tickAdhan(); }
+try { startAdhanWatch(); } catch (e) {}
+
+/* ===== 3) شاشة المواقيت ===== */
+function citySheet(onPick) {
+  const el = document.createElement("div");
+  el.className = "cs";
+  el.innerHTML = `<div class="cs-bg"></div><div class="cs-card">
+    <div class="cs-h"><b>اختار المدينة</b><button class="ib" id="csx" aria-label="إغلاق">${svg("close")}</button></div>
+    <input class="cs-q" id="csq" placeholder="اكتب اسم المدينة" autocomplete="off">
+    <div class="cs-list" id="csl"></div>
+    <div class="cs-f"><button class="btn ghost sm" id="csg">${svg("pin")} استخدم موقعي</button></div>
+  </div>`;
+  document.body.appendChild(el);
+  const close = () => el.remove();
+  el.querySelector(".cs-bg").onclick = close;
+  el.querySelector("#csx").onclick = close;
+  const list = el.querySelector("#csl");
+  const draw = q => {
+    const qq = (q || "").trim();
+    const rows = CITIES.filter(c => !qq || c[0].includes(qq));
+    list.innerHTML = rows.slice(0, 60).map(c => `<button class="cs-i" data-n="${esc(c[0])}"><b>${esc(c[0])}</b><small>${esc(c[3])}</small></button>`).join("") || `<div class="empty" style="padding:18px">مفيش مدينة بالاسم ده</div>`;
+    list.querySelectorAll(".cs-i").forEach(b => b.onclick = () => {
+      const c = CITIES.find(x => x[0] === b.dataset.n); if (!c) return;
+      savePcfg({ city: c[0], lat: c[1], lon: c[2], tz: c[3] });
+      close(); onPick && onPick();
+    });
+  };
+  draw("");
+  el.querySelector("#csq").oninput = e => draw(e.target.value);
+  el.querySelector("#csg").onclick = () => {
+    if (!navigator.geolocation) return toast("المتصفح لا يدعم تحديد الموقع");
+    toast("بنجيب موقعك...");
+    navigator.geolocation.getCurrentPosition(p => {
+      const lat = +p.coords.latitude.toFixed(4), lon = +p.coords.longitude.toFixed(4);
+      const near = nearestCity(lat, lon);
+      savePcfg({ lat, lon, city: near ? near.n : "موقعي", tz: near ? near.tz : (Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo") });
+      close(); onPick && onPick();
+    }, () => toast("لم يُسمح بتحديد الموقع. اختار المدينة من القائمة."), { timeout: 12000, maximumAge: 600000 });
+  };
 }
 
 async function viewPrayer() {
-  await getMeta(); V.name = "prayer"; topbar("مواقيت الصلاة", "حسب موقعك · Aladhan", backBtn("#/"));
-  const c = prCfg();
-  $("#mn").innerHTML = `<div class="pad">
-   <div class="card pbig" id="pbig"><div class="empty" style="padding:20px">جارٍ التحميل...</div></div>
-   <div class="card" style="margin-top:12px"><div class="form" style="margin:0">
-     <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="geo">${svg("pin")} استخدم موقعي</button><span class="cap" style="margin:0;align-self:center" id="ploc">${c.lat != null ? "الموقع محدد" : c.city ? esc(c.city) : "لم يُحدد الموقع"}</span></div>
-     <label class="full">أو اكتب المدينة والدولة<input id="pc" placeholder="مثال: Tanta, Egypt" dir="ltr" value="${esc(c.city || "")}"></label>
-     <label class="full">طريقة الحساب<select id="pm">${PMETHODS.map(([v, t]) => `<option value="${v}" ${v === c.method ? "selected" : ""}>${t}</option>`).join("")}</select></label></div></div>
-   <label class="chk" style="margin-inline:0"><input type="checkbox" id="pa" ${c.adhan ? "checked" : ""}> تشغيل الأذان عند دخول الوقت (والموقع مفتوح)</label>
-   <label class="chk" style="margin-inline:0"><input type="checkbox" id="pn" ${c.notify ? "checked" : ""}> إشعار عند دخول وقت الصلاة</label>
-   <div class="chips"><button class="btn ghost sm" id="pt">${svg("play")} تجربة الأذان</button></div>
-   <div class="cap" style="margin-inline:0">الأذان: «Beautiful adhan» بصوت Adam-synagda، رخصة CC0 من ويكيميديا كومنز. الإشعار والأذان يعملان عندما يكون الموقع أو التطبيق المثبّت مفتوحاً. المتصفحات لا تسمح بتشغيل صوت من موقع مغلق.</div>
-   ${adSlot("prayer-bottom")}</div>`;
-  const redraw = async () => {
-    try {
-      const np = await nextPrayer(); const box = $("#pbig");
-      if (!np) { box.innerHTML = `<div class="empty" style="padding:20px">حدد موقعك لعرض المواقيت.</div>`; return; }
-      const t = np.today, now = tzNow(t.tz); let secs = np.secs;
-      box.innerHTML = `<div class="hj"><b>${AR(t.hijri.day)} ${t.hijri.month.ar} ${AR(t.hijri.year)} هـ</b><small>${t.hijri.weekday ? t.hijri.weekday.ar : ""} · ${AR(t.greg.day)}/${AR(t.greg.month.number)}/${AR(t.greg.year)}</small></div>
-        <div class="nx"><small>الصلاة القادمة</small><b>${np.n}</b><div class="cd2" id="cd2">${hms(secs)}</div></div>
-        <div class="plist">${PNAMES.map(([k, n]) => `<div class="pr ${k === np.k ? "on" : ""}"><span>${n}</span><b>${to12(t.timings[k])}</b></div>`).join("")}</div>`;
-      clearInterval(box._t); box._t = setInterval(() => { const e = $("#cd2"); if (!e) return clearInterval(box._t); secs--; if (secs < 0) { clearInterval(box._t); redraw(); } else e.textContent = hms(secs); }, 1000);
-    } catch { $("#pbig").innerHTML = `<div class="empty" style="padding:20px">تعذر تحميل المواقيت. تحقق من الاتصال أو من اسم المدينة.</div>`; }
+  await getMeta(); V.name = "prayer"; topbar("مواقيت الصلاة", "طريقة الهيئة المصرية العامة للمساحة", backBtn("#/"));
+  const draw = () => {
+    const c = pcfg();
+    let np = null; try { np = nextPrayer(); } catch (e) {}
+    const t = np ? np.today : null;
+    const mz = muezzinOf(c.muezzin);
+    $("#mn").innerHTML = `<div class="pad">
+      <div class="card pbig" id="pbig">
+        ${t ? `<div class="prow"><span class="chip on">${np.tomorrow ? "فجر بكرة" : "الصلاة القادمة"}</span><span class="chip loc">${svg("pin")} ${esc(c.city)}</span></div>
+        <div class="pmain"><div class="adh"><small>الأذان</small><b>${to12(t[np.k])}</b></div><div class="cdw"><small>صلاة ${np.n} · بعد</small><div class="cdn" id="pcd">${hms(np.secs)}</div></div></div>
+        <div class="plist">${PNAMES.map(([k, n]) => `<div class="pr ${k === np.k ? "on" : ""} ${k === "Sunrise" ? "sun" : ""}"><span>${n}</span><b>${to12(t[k])}</b></div>`).join("")}</div>
+        <div class="pmeta">${svg("globe")} ${esc(c.tz)} · توقيت الجهاز · بدون إنترنت</div>`
+        : `<div class="empty" style="padding:20px">تعذر الحساب. اختار المدينة تاني.</div>`}
+      </div>
+      <div class="row2">
+        <button class="btn ghost" id="pchg">${svg("pin")} تغيير المدينة</button>
+        <button class="btn ghost" id="pgeo">${svg("target")} موقعي الحالي</button>
+      </div>
+      <div class="h">الأذان</div>
+      <div class="card">
+        <label class="chk"><input type="checkbox" id="padh" ${c.adhan ? "checked" : ""}> شغّل الأذان تلقائي عند دخول الوقت</label>
+        <label class="chk"><input type="checkbox" id="pntf" ${c.notify ? "checked" : ""}> إشعار بالصلاة (لو الإشعارات مسموحة)</label>
+        <div class="mz-pick">${MUEZZINS.map(m => `<button class="mz ${m.id === c.muezzin ? "on" : ""}" data-mz="${m.id}"><span class="mz-i">${svg("mosque")}</span><div><b>${m.n}</b><small>${m.d}</small></div>${m.id === c.muezzin ? `<span class="mz-ok">${svg("check")}</span>` : ""}</button>`).join("")}</div>
+        <div class="row2" style="margin-top:10px">
+          <button class="btn sm" id="ptry">${svg("play")} سمّعني الأذان</button>
+          <button class="btn sm ghost" id="pstop">${svg("stop")} إيقاف</button>
+        </div>
+        <div class="cap" style="margin-inline:0">المؤذن المختار: <b>${mz.n}</b> — الأصوات تسجيلات متاحة للاستخدام العام.</div>
+      </div>
+      <div class="note">
+        <b>${svg("bell")} الأذان والفون مقفول</b>
+        <p>الموقع المثبّت بيشتغل والأذان شغّال طالما التطبيق مفتوح أو في الخلفية. لكن الصوت مع الفون المقفول (شاشة مقفولة) المتصفحات ما بتسمحش بيه — ده محتاج تطبيق أندرويد أصلي، وهو اللي جاي في الخطوة الجاية. على الموقع: الأذان بيشتغل بشاشة كاملة وزرار إيقاف واضح.</p>
+      </div>
+      ${adSlot("prayer-bottom")}</div>`;
+    const box = $("#pbig"); let secs = np ? np.secs : 0;
+    clearInterval(box._t);
+    box._t = setInterval(() => {
+      const e = $("#pcd"); if (!e) return clearInterval(box._t);
+      secs--; if (secs < 0) { clearInterval(box._t); draw(); return; } e.textContent = hms(secs);
+    }, 1000);
+    $("#pchg").onclick = () => citySheet(draw);
+    $("#pgeo").onclick = () => {
+      if (!navigator.geolocation) return toast("المتصفح لا يدعم تحديد الموقع");
+      navigator.geolocation.getCurrentPosition(p => {
+        const lat = +p.coords.latitude.toFixed(4), lon = +p.coords.longitude.toFixed(4), near = nearestCity(lat, lon);
+        savePcfg({ lat, lon, city: near ? near.n : "موقعي", tz: near ? near.tz : (Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo") });
+        draw(); toast("تم تحديد موقعك");
+      }, () => toast("لم يُسمح بتحديد الموقع"), { timeout: 12000, maximumAge: 600000 });
+    };
+    $("#padh").onchange = e => { savePcfg({ adhan: e.target.checked }); };
+    $("#pntf").onchange = async e => {
+      if (e.target.checked && "Notification" in window) { const p = await Notification.requestPermission(); if (p !== "granted") { e.target.checked = false; toast("الإشعارات غير مسموحة في المتصفح"); } }
+      savePcfg({ notify: e.target.checked });
+    };
+    $$("[data-mz]").forEach(b => b.onclick = () => { savePcfg({ muezzin: b.dataset.mz }); draw(); });
+    $("#ptry").onclick = () => playAdhan(c.muezzin, np ? np.n : "تجربة", np ? to12(np.today[np.k]) : "");
+    $("#pstop").onclick = () => stopAdhan();
+    renderMini();
   };
-  const save = o => { store.set("prayerCfg", Object.assign(prCfg(), o)); };
-  $("#geo").onclick = () => {
-    if (!navigator.geolocation) return toast("المتصفح لا يدعم تحديد الموقع");
-    navigator.geolocation.getCurrentPosition(p => { save({ lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3), city: "" }); $("#pc").value = ""; $("#ploc").textContent = "الموقع محدد"; redraw(); schedulePrayer(); }, () => toast("لم يُسمح بتحديد الموقع. اكتب مدينتك."), { timeout: 10000, maximumAge: 3600000 });
-  };
-  $("#pc").onchange = () => { const v = $("#pc").value.trim(); if (v) { save({ city: v, lat: null, lon: null }); $("#ploc").textContent = v; redraw(); schedulePrayer(); } };
-  $("#pm").onchange = () => { save({ method: +$("#pm").value }); redraw(); };
-  $("#pa").onchange = () => { save({ adhan: $("#pa").checked }); schedulePrayer(); };
-  $("#pn").onchange = async e => { if (e.target.checked) { if (!("Notification" in window) || (await Notification.requestPermission()) !== "granted") { e.target.checked = false; return toast("لم يتم السماح بالإشعارات"); } } save({ notify: e.target.checked }); schedulePrayer(); };
-  $("#pt").onclick = () => { if (adhanAudio && !adhanAudio.paused) { adhanAudio.pause(); $("#pt").innerHTML = svg("play") + " تجربة الأذان"; } else { playAdhan().catch(() => toast("تعذر تشغيل الأذان")); $("#pt").innerHTML = svg("pause") + " إيقاف"; } };
-  redraw(); renderMini();
+  draw();
 }
-
-/* ---------- الأذكار ---------- */
+/* ===== 4) الأذكار ===== */
 let AZ = null; const getAz = async () => AZ || (AZ = await jget("data/azkar.json"));
 async function viewAzkar(set) {
   await getMeta(); const az = await getAz(); V.name = "azkar";
   const h = new Date().getHours(); set = az[set] ? set : (h >= 4 && h < 15 ? "sabah" : h >= 15 && h < 22 ? "sabah" : "sleep");
   const title = set === "sabah" ? (h >= 15 || h < 4 ? "أذكار المساء" : "أذكار الصباح") : az[set].title;
   topbar(title, "من حصن المسلم · اضغط على الذكر لعدّ التكرار", backBtn("#/"));
-  const key = todayKey() + ":" + set, st = store.get("azk", {}); if (st.k !== todayKey()) { st.k = todayKey(); st.v = {}; } st.v[set] = st.v[set] || {};
+  const st = store.get("azk", {}); if (st.k !== todayKey()) { st.k = todayKey(); st.v = {}; } st.v[set] = st.v[set] || {};
   const left = i => Math.max(0, az[set].items[i].n - (st.v[set][i] || 0));
   const tabs = [["sabah", "الصباح والمساء"], ["after", "بعد الصلاة"], ["sleep", "النوم"], ["wake", "الاستيقاظ"]];
   $("#mn").innerHTML = `<div class="seg" style="margin-top:14px;flex-wrap:wrap">${tabs.map(([k, t]) => `<button data-z="${k}" class="${k === set ? "on" : ""}">${t}</button>`).join("")}</div>
@@ -123,31 +360,145 @@ async function viewAzkar(set) {
   renderMini();
 }
 
-/* ---------- السبحة ---------- */
-const TASB = [["سبحان الله", 33], ["الحمد لله", 33], ["الله أكبر", 34], ["لا إله إلا الله", 100], ["أستغفر الله", 100], ["اللهم صلِّ وسلم على نبينا محمد", 100], ["لا حول ولا قوة إلا بالله", 100], ["سبحان الله وبحمده", 100]];
+/* ===== 5) السبحة الكاملة ===== */
+const TASB = [
+  { t: "سبحان الله", g: 33 }, { t: "الحمد لله", g: 33 }, { t: "الله أكبر", g: 34 },
+  { t: "لا إله إلا الله", g: 100 }, { t: "أستغفر الله", g: 100 }, { t: "اللهم صلِّ على محمد", g: 100 },
+  { t: "لا حول ولا قوة إلا بالله", g: 100 }, { t: "سبحان الله وبحمده", g: 100 }, { t: "سبحان الله العظيم", g: 100 }
+];
+const AFTER_PRAYER = [0, 1, 2];
+const tstate = () => Object.assign({
+  i: 0, c: 0, target: 33, rounds: 0, day: todayKey(), today: 0, goal: 1000,
+  vib: true, snd: true, hist: {}, custom: [], seq: null, si: 0
+}, store.get("tasb2", {}));
+function tsave(st) { try { store.set("tasb2", st); } catch (e) {} }
+function tdhikrList(st) { return TASB.concat((st.custom || []).map(t => ({ t, g: 100 }))); }
+let tAC = null;
+function tick() {
+  const st = tstate(); if (!st.snd) return;
+  try {
+    tAC = tAC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = tAC.createOscillator(), g = tAC.createGain();
+    o.type = "sine"; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.06, tAC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, tAC.currentTime + 0.06);
+    o.connect(g); g.connect(tAC.destination); o.start(); o.stop(tAC.currentTime + 0.07);
+  } catch (e) {}
+}
+function buzz(kind) {
+  const st = tstate(); if (!st.vib || !navigator.vibrate) return;
+  navigator.vibrate(kind === "done" ? [40, 50, 40, 50, 90] : kind === "undo" ? 6 : 14);
+}
+function tStreak(hist) {
+  let n = 0; const d = new Date();
+  for (let i = 0; i < 400; i++) {
+    const k = d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+    if ((hist[k] || 0) > 0) n++; else if (i > 0) break;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+function tHistHTML(hist) {
+  const days = [], WD2 = ["ح", "ن", "ث", "ر", "خ", "ج", "س"];
+  const d = new Date();
+  for (let i = 6; i >= 0; i--) { const x = new Date(d); x.setDate(d.getDate() - i); const k = x.getFullYear() + "-" + two(x.getMonth() + 1) + "-" + two(x.getDate()); days.push({ k, n: hist[k] || 0, w: WD2[x.getDay()] }); }
+  const max = Math.max(33, ...days.map(x => x.n));
+  return `<div class="th-bars">${days.map(x => `<div class="th-d"><i style="height:${Math.max(4, Math.round(x.n / max * 54))}px"></i><small>${x.w}</small><span>${x.n ? AR(x.n) : ""}</span></div>`).join("")}</div>`;
+}
+
 async function viewTasbih() {
-  await getMeta(); V.name = "tasbih"; topbar("السبحة", "عدّاد للتسبيح والذكر", backBtn("#/"));
-  const st = Object.assign({ i: 0, c: 0, tot: 0, day: todayKey(), dt: 0, target: 33 }, store.get("tasbih", {}));
-  if (st.day !== todayKey()) { st.day = todayKey(); st.dt = 0; }
-  const save = () => store.set("tasbih", st);
+  await getMeta(); V.name = "tasbih"; topbar("السبحة", "عدّاد وأذكار وأهداف · بيحفظ تقدمك", backBtn("#/"));
+  let st = tstate();
+  if (st.day !== todayKey()) { st.day = todayKey(); st.today = 0; tsave(st); }
+
   const draw = () => {
-    $("#mn").innerHTML = `<div class="tsb"><div class="chips" style="justify-content:center">${TASB.map(([t, n], k) => `<button class="btn sm ${k === st.i ? "" : "ghost"}" data-k="${k}">${t}</button>`).join("")}</div>
-      <div class="tz q">${TASB[st.i][0]}</div>
-      <button class="bead" id="bd" aria-label="عدّ"><span id="bc">${AR(st.c)}</span><small>من ${st.target ? AR(st.target) : "∞"}</small></button>
-      <div class="tstats"><div><b>${AR(st.dt)}</b><small>اليوم</small></div><div><b>${AR(st.tot)}</b><small>الإجمالي</small></div></div>
-      <div class="chips" style="justify-content:center"><select id="tg" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)">${[[33, "٣٣"], [100, "١٠٠"], [1000, "١٠٠٠"], [0, "بلا حد"]].map(([v, t]) => `<option value="${v}" ${v === st.target ? "selected" : ""}>الهدف: ${t}</option>`).join("")}</select><button class="btn ghost sm" id="rs">تصفير العدّاد</button></div></div>${adSlot("tasbih-bottom")}`;
-    $$("[data-k]").forEach(b => b.onclick = () => { st.i = +b.dataset.k; st.c = 0; st.target = TASB[st.i][1]; save(); draw(); });
-    $("#tg").onchange = e => { st.target = +e.target.value; save(); draw(); };
-    $("#rs").onclick = () => { st.c = 0; save(); draw(); };
-    $("#bd").onclick = () => { st.c++; st.tot++; st.dt++; if (navigator.vibrate) navigator.vibrate(st.target && st.c % st.target === 0 ? [40, 40, 40] : 10); if (st.target && st.c > st.target) st.c = 1; save(); $("#bc").textContent = AR(st.c); const r = $(".tstats"); r.innerHTML = `<div><b>${AR(st.dt)}</b><small>اليوم</small></div><div><b>${AR(st.tot)}</b><small>الإجمالي</small></div>`; if (st.target && st.c === st.target) toast("أتممت " + AR(st.target)); };
+    const list = tdhikrList(st);
+    if (st.i >= list.length) st.i = 0;
+    const d = list[st.i];
+    const pct = st.target ? Math.min(100, st.c / st.target * 100) : 0;
+    const C = 2 * Math.PI * 88;
+    $("#mn").innerHTML = `<div class="pad tz">
+      <div class="tz-head">
+        <div class="tz-stat"><b>${AR(st.today)}</b><small>تسبيحة اليوم</small></div>
+        <div class="tz-stat"><b>${AR(st.rounds)}</b><small>دورات</small></div>
+        <div class="tz-stat"><b>${AR(tStreak(st.hist))}</b><small>يوم متصل</small></div>
+      </div>
+      <button class="tz-ring" id="tzRing" aria-label="اضغط للتسبيح">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="88" class="tz-bg"/>
+          <circle cx="100" cy="100" r="88" class="tz-arc" id="tzArc" stroke-dasharray="${C}" stroke-dashoffset="${C - C * pct / 100}"/>
+        </svg>
+        <span class="tz-n" id="tzN">${AR(st.c)}</span>
+        <span class="tz-of" id="tzOf">${st.target ? "من " + AR(st.target) : "بلا حد"}</span>
+        <span class="tz-hint">اضغط</span>
+      </button>
+      <div class="tz-dh q" id="tzDh">${esc(d.t)}</div>
+      <div class="tz-tools">
+        <button class="tz-t" id="tzUndo">${svg("undo")}<span>تراجع</span></button>
+        <button class="tz-t" id="tzReset">${svg("target")}<span>تصفير</span></button>
+        <button class="tz-t ${st.vib ? "on" : ""}" id="tzVib">${svg("vib")}<span>اهتزاز</span></button>
+        <button class="tz-t ${st.snd ? "on" : ""}" id="tzSnd">${svg("snd")}<span>صوت</span></button>
+      </div>
+      <div class="tz-chips" id="tzChips">${list.map((x, k) => `<button class="tz-c ${k === st.i ? "on" : ""}" data-k="${k}">${esc(x.t)}</button>`).join("")}<button class="tz-c add" id="tzAdd">${svg("plus")} ذكر</button></div>
+      <div class="tz-tgts">
+        <span>الهدف</span>
+        ${[33, 99, 100, 1000, 0].map(v => `<button class="tz-g ${st.target === v ? "on" : ""}" data-g="${v}">${v ? AR(v) : "بلا حد"}</button>`).join("")}
+      </div>
+      ${st.seq ? `<div class="tz-seq">ورد ما بعد الصلاة · ${AR(st.si + 1)} من ${AR(st.seq.length)} <button id="tzSeqX">إلغاء</button></div>` : `<button class="btn ghost sm" id="tzSeq">ورد ما بعد الصلاة (٣٣ + ٣٣ + ٣٤)</button>`}
+      <div class="tz-goal">
+        <div class="tz-gh"><b>هدف اليوم</b><span>${AR(st.today)} / ${AR(st.goal)}</span></div>
+        <div class="prog"><i style="width:${Math.min(100, st.today / Math.max(1, st.goal) * 100)}%"></i></div>
+      </div>
+      <div class="tz-hist"><div class="tz-gh"><b>آخر ٧ أيام</b><span>إجمالي ${AR(Object.values(st.hist).reduce((a, b) => a + b, 0))}</span></div>${tHistHTML(st.hist)}</div>
+      <div class="tz-note">السبحة بتشتغل من غير إنترنت وبتفتكر مكانك لو قفلت الصفحة. اهتزاز وصوت اختياري.</div>
+      ${adSlot("tasbih-bottom")}</div>`;
+
+    const arc = $("#tzArc"), num = $("#tzN");
+    const paint = () => {
+      const p = st.target ? Math.min(100, st.c / st.target * 100) : 0;
+      if (arc) arc.setAttribute("stroke-dashoffset", String(C - C * p / 100));
+      if (num) num.textContent = AR(st.c);
+    };
+    $("#tzRing").onclick = () => {
+      st.c++; st.today++; st.hist[st.day] = (st.hist[st.day] || 0) + 1;
+      const hit = st.target && st.c >= st.target;
+      if (hit) { st.rounds++; st.c = 0; }
+      tsave(st); tick(); buzz(hit ? "done" : "tap");
+      paint();
+      const th = $(".tz-head"), gh = $(".tz-gh span"), bars = $(".tz-hist");
+      if (th) th.children[0].querySelector("b").textContent = AR(st.today);
+      if (th) th.children[1].querySelector("b").textContent = AR(st.rounds);
+      if (gh) gh.textContent = `${AR(st.today)} / ${AR(st.goal)}`;
+      if (bars) bars.innerHTML = `<div class="tz-gh"><b>آخر ٧ أيام</b><span>إجمالي ${AR(Object.values(st.hist).reduce((a, b) => a + b, 0))}</span></div>` + tHistHTML(st.hist);
+      const of = $("#tzOf"); if (of) of.textContent = st.target ? "من " + AR(st.target) : "بلا حد";
+      if (hit) {
+        toast("أتممت " + (st.target ? AR(st.target) : "") + " — تقبل الله");
+        if (st.seq) {
+          st.si++;
+          if (st.si >= st.seq.length) { st.seq = null; st.si = 0; toast("خلصت ورد ما بعد الصلاة"); }
+          else { st.i = st.seq[st.si]; st.target = list[st.i] ? list[st.i].g : 33; }
+          tsave(st); draw();
+        }
+      }
+    };
+    $("#tzUndo").onclick = () => { if (st.c > 0) { st.c--; st.today = Math.max(0, st.today - 1); st.hist[st.day] = Math.max(0, (st.hist[st.day] || 0) - 1); tsave(st); buzz("undo"); paint(); } };
+    $("#tzReset").onclick = () => { st.c = 0; tsave(st); draw(); toast("اتصفّر العدّاد"); };
+    $("#tzVib").onclick = () => { st.vib = !st.vib; tsave(st); draw(); };
+    $("#tzSnd").onclick = () => { st.snd = !st.snd; tsave(st); draw(); };
+    $("#tzChips").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { st.i = +b.dataset.k; st.c = 0; st.target = list[st.i].g; tsave(st); draw(); });
+    $("#tzAdd").onclick = () => {
+      const v = prompt("اكتب الذكر اللي عايز تضيفه");
+      if (v && v.trim()) { st.custom = (st.custom || []).concat(v.trim()); st.i = tdhikrList(st).length - 1; st.c = 0; st.target = 100; tsave(st); draw(); }
+    };
+    $$("[data-g]").forEach(b => b.onclick = () => { st.target = +b.dataset.g; tsave(st); draw(); });
+    const sq = $("#tzSeq");
+    if (sq) sq.onclick = () => { st.seq = AFTER_PRAYER.slice(); st.si = 0; st.i = st.seq[0]; st.c = 0; st.target = list[st.i].g; tsave(st); draw(); };
+    const sqx = $("#tzSeqX"); if (sqx) sqx.onclick = () => { st.seq = null; st.si = 0; tsave(st); draw(); };
   };
   draw(); renderMini();
 }
-setTimeout(schedulePrayer, 3000);
-
-/* ---------- الرئيسية: الهيدر، المناسبة، كارت الصلاة، متتبع الصلوات ---------- */
-Object.assign(ICON, { check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2.5 1.5 2.5C10 9 11 5 12 3z"/>', star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>', pray: '<path d="M12 4v3M7 21v-6l-2-3 3-4h8l3 4-2 3v6M9 21h6"/>' });
-const FIVE = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
+/* ===== 6) الرئيسية: الهيدر، المناسبة، كارت الصلاة، متتبع الصلوات ===== */
+Object.assign(ICON, { check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2.5 1.5 2.5C10 9 11 5 12 3z"/>', star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>', pray: '<path d="M12 4v3M7 21v-6l-2-3 3-4h8l3 4-2 3v6M9 21h6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>' });
 const PT = [["الفجر"], ["الظهر"], ["العصر"], ["المغرب"], ["العشاء"], ["الوتر"]];
 const ptrackAll = () => store.get("ptrack", {});
 const ptDay = k => ptrackAll()[k || todayKey()] || [0, 0, 0, 0, 0, 0];
@@ -160,7 +511,7 @@ function ptStats() {
   return { pts, st };
 }
 function hijriLine() {
-  const h = hijriFallback(new Date()); const c = Object.values(store.get("calcache", {}))[0];
+  const h = hijriFallback(new Date());
   const now = new Date(), cc = store.get("calcache", {})["cal:" + now.getFullYear() + "-" + (now.getMonth() + 1)];
   const x = cc && cc.find(z => z.g === now.getDate()) || (h && { d: h.d, m: h.m, y: h.y });
   return x ? { d: x.d, m: x.m, y: x.y, txt: `${WD[now.getDay()]} · ${AR(x.d)} ${HM[x.m - 1]} ${AR(x.y)} هـ` } : { txt: "" };
@@ -178,35 +529,48 @@ function homeTop() {
   const oc = nextOccasion();
   return `<header class="htop"><div class="hl"><b>${SALAM()}${Auth.s ? "، " + esc(userName()) : ""}</b><small id="hdate">${hl.txt}</small></div>
     <div class="hbtns"><a class="ib sq" href="#/search" aria-label="بحث">${svg("search")}</a><button class="ib sq" id="themeBtn" aria-label="تغيير المظهر">${svg(theme === "dark" ? "sun" : "moon")}</button><a class="ib sq" href="#/account" aria-label="حسابي">${Auth.s ? `<span class="av">${esc(userName().charAt(0).toUpperCase())}</span>` : svg("user")}</a></div>
-    <span class="logo q">سكينة</span></header>
+    <span class="logo q">نورلي</span></header>
   ${oc && oc.next ? `<a class="occ-card" href="#/calendar"><span class="oi">${svg("cal")}</span><div><b>${oc.next.days === 0 ? "اليوم: " : ""}${oc.next.n}${oc.next.days ? ` · بعد ${AR(oc.next.days)} يوم` : ""}</b><small>${AR(oc.next.d)} ${HM[oc.next.m - 1]}${oc.ram && oc.next.m !== 9 ? ` · رمضان بعد ${AR(oc.ram.days)} يوم` : ""}</small></div><span class="chip">المناسبات</span></a>` : ""}
-  <section class="pcard" id="pcard"><div class="empty" style="padding:30px 10px">جارٍ تحميل المواقيت...</div></section>
+  <section class="pcard" id="pcard"><div class="empty" style="padding:30px 10px">جارٍ حساب المواقيت...</div></section>
   <section class="card trk" id="trk"><div class="trkh"><b>${svg("check")} صلواتك اليومية (${AR(n5)}/٥)</b><span class="bd fl">${svg("flame")} ${AR(ps.st)} يوم</span><span class="bd pt">${svg("star")} ${AR(ps.pts)} نقطة</span></div>
    <div class="trkr">${PT.map(([n], i) => `<button class="tk ${tr[i] ? "on" : ""}" data-i="${i}" aria-pressed="${!!tr[i]}"><i>${tr[i] ? svg("check") : ""}</i><span>${n}</span></button>`).join("")}</div></section>`;
 }
 function spaces() {
-  const it = [["#/mushaf", "book", "القرآن الكريم", "مصحف المدينة، تفسير وترجمة"], ["#/player", "headphones", "الاستماع والحفظ", "قرّاء، تكرار ووقفة للحفظ"], ["#/azkar", "sun2", "الأذكار", "الصباح والمساء وبعد الصلاة"], ["#/tasbih", "beads", "السبحة", "عدّاد وأهداف"], ["#/calendar", "cal", "التقويم الهجري", "المناسبات وتحويل التاريخ"], ["#/community", "users", "تلاوات المجتمع", "أصوات بعد مراجعتها"], ["#/upload", "mic", "ارفع تلاوتك", "تسجيل أو ملف"], ["#/library", "lib", "المكتبة", "قوائم ومحفوظ وعلامات"]];
+  const it = [["#/tasbih", "beads", "السبحة", "عدّاد وأذكار وأهداف"], ["#/prayer", "clock", "مواقيت الصلاة", "طريقة الهيئة المصرية · أذان"], ["#/mushaf", "book", "القرآن الكريم", "مصحف المدينة، تفسير وترجمة"], ["#/azkar", "sun2", "الأذكار", "الصباح والمساء وبعد الصلاة"], ["#/player", "headphones", "الاستماع والحفظ", "قرّاء، تكرار ووقفة للحفظ"], ["#/calendar", "cal", "التقويم الهجري", "المناسبات وتحويل التاريخ"], ["#/community", "users", "تلاوات المجتمع", "أصوات بعد مراجعتها"], ["#/library", "lib", "المكتبة", "قوائم ومحفوظ وعلامات"]];
   return `<div class="sh2"><h3>مساحتك الإيمانية</h3><small>أقسام لوردك وتعلّمك اليومي</small></div><div class="spaces">${it.map(([h, ic, t, s]) => `<a class="sp" href="${h}"><span class="si">${svg(ic)}</span><div><b>${t}</b><small>${s}</small></div></a>`).join("")}</div>`;
+}
+function fillHome2() {
+  $$(".tk").forEach(b => b.onclick = () => {
+    const k = todayKey(), all = ptrackAll(), a = all[k] || [0, 0, 0, 0, 0, 0];
+    a[+b.dataset.i] = a[+b.dataset.i] ? 0 : 1; all[k] = a;
+    const ks = Object.keys(all).sort().slice(-60), o = {}; ks.forEach(x => o[x] = all[x]); store.set("ptrack", o);
+    if (navigator.vibrate) navigator.vibrate(8);
+    $("#trk").outerHTML = homeTop().match(/<section class="card trk"[\s\S]*?<\/section>/)[0]; fillHome2();
+  });
 }
 async function fillHome() {
   const box = $("#pcard"); if (!box) return;
-  $$(".tk").forEach(b => b.onclick = () => { const k = todayKey(), all = ptrackAll(), a = all[k] || [0, 0, 0, 0, 0, 0]; a[+b.dataset.i] = a[+b.dataset.i] ? 0 : 1; all[k] = a; const ks = Object.keys(all).sort().slice(-60), o = {}; ks.forEach(x => o[x] = all[x]); store.set("ptrack", o); if (navigator.vibrate) navigator.vibrate(8);
-    const n5 = a.slice(0, 5).filter(Boolean).length, ps = ptStats(); $("#trk").outerHTML = homeTop().match(/<section class="card trk"[\s\S]*<\/section>/)[0]; fillHome2(); });
   fillHome2();
-  const c = prCfg();
+  const c = pcfg();
   try {
-    const np = await nextPrayer();
-    if (!np) { box.innerHTML = `<div class="pnone"><span class="oi">${svg("pin")}</span><div><b>مواقيت الصلاة</b><small>حدد موقعك لعرض الصلاة القادمة والأذان</small></div><a class="btn sm" href="#/prayer">تحديد الموقع</a></div>`; return; }
-    const t = np.today; const dd = $("#hdate"); if (dd) dd.textContent = `${WD[new Date().getDay()]} · ${AR(t.hijri.day)} ${t.hijri.month.ar} ${AR(t.hijri.year)} هـ`;
-    const secsOf = k => { const [h, m] = t.timings[k].split(":").map(Number); return h * 3600 + m * 60; };
-    const order = PNAMES.map(([k]) => k), idx = order.indexOf(np.k), nowS = tzNow(t.tz).s;
-    let prev = idx > 0 ? secsOf(order[idx - 1]) : secsOf("Isha") - 86400; const nxt = idx > 0 && np.secs + nowS < 86400 ? secsOf(np.k) : nowS + np.secs;
-    let secs = np.secs; const frac = () => Math.min(100, Math.max(0, (nowS + (np.secs - secs) - prev) / (nxt - prev) * 100));
-    box.innerHTML = `<div class="prow"><span class="chip on">الصلاة القادمة</span><span class="chip loc">${svg("pin")} ${c.city ? esc(c.city.split(",")[0]) : "موقعك"}</span></div>
-     <div class="pmain"><div class="adh"><small>الأذان</small><b>${to12(t.timings[np.k])}</b></div><div class="cdw"><small>صلاة ${np.n} · بعد</small><div class="cdn" id="hcd">${hms(secs)}</div></div></div>
+    const np = nextPrayer();
+    const t = np.today;
+    const dd = $("#hdate"); if (dd) dd.textContent = `${WD[new Date().getDay()]} · ${AR(todHijri().d)} ${HM[todHijri().m - 1]} ${AR(todHijri().y)} هـ`;
+    const secsOf = k => { const [h, m] = t[k].split(":").map(Number); return h * 3600 + m * 60; };
+    const order = PNAMES.map(([k]) => k), idx = order.indexOf(np.k), nowS = np.now.s;
+    let prev = idx > 0 ? secsOf(order[idx - 1]) : secsOf("Isha") - 86400;
+    const nxt = idx > 0 && nowS + np.secs < 86400 ? secsOf(np.k) : nowS + np.secs;
+    let secs = np.secs;
+    const frac = () => Math.min(100, Math.max(0, (nowS + (np.secs - secs) - prev) / Math.max(1, nxt - prev) * 100));
+    box.innerHTML = `<div class="prow"><span class="chip on">الصلاة القادمة</span><span class="chip loc">${svg("pin")} ${esc(c.city)}</span></div>
+     <div class="pmain"><div class="adh"><small>الأذان</small><b>${to12(t[np.k])}</b></div><div class="cdw"><small>صلاة ${np.n} · بعد</small><div class="cdn" id="hcd">${hms(secs)}</div></div></div>
      <div class="pbar"><i id="hbar" style="width:${frac()}%"></i></div>
-     <div class="p5">${FIVE.map(([k, n]) => `<a href="#/prayer" class="${k === np.k ? "on" : ""}"><span>${n}</span><b>${to12(t.timings[k])}</b></a>`).join("")}</div>`;
-    clearInterval(box._t); box._t = setInterval(() => { const e = $("#hcd"); if (!e) return clearInterval(box._t); secs--; if (secs < 0) { clearInterval(box._t); fillHome(); return; } e.textContent = hms(secs); const b = $("#hbar"); if (b) b.style.width = frac() + "%"; }, 1000);
-  } catch { box.innerHTML = `<div class="pnone"><span class="oi">${svg("clock")}</span><div><b>مواقيت الصلاة</b><small>تعذر التحميل. تحقق من الاتصال.</small></div></div>`; }
+     <div class="p5">${FIVE.map(([k, n]) => `<a href="#/prayer" class="${k === np.k ? "on" : ""}"><span>${n}</span><b>${to12(t[k])}</b></a>`).join("")}</div>
+     <a class="pgo" href="#/prayer">الأذان والمؤذن · ${esc(muezzinOf(c.muezzin).n)} ${svg("left")}</a>`;
+    clearInterval(box._t);
+    box._t = setInterval(() => { const e = $("#hcd"); if (!e) return clearInterval(box._t); secs--; if (secs < 0) { clearInterval(box._t); fillHome(); return; } e.textContent = hms(secs); const b = $("#hbar"); if (b) b.style.width = frac() + "%"; }, 1000);
+  } catch (e) {
+    box.innerHTML = `<div class="pnone"><span class="oi">${svg("clock")}</span><div><b>مواقيت الصلاة</b><small>اختار مدينتك لعرض المواقيت</small></div><a class="btn sm" href="#/prayer">اختار المدينة</a></div>`;
+  }
 }
-function fillHome2() { $$(".tk").forEach(b => b.onclick = () => { const k = todayKey(), all = ptrackAll(), a = all[k] || [0, 0, 0, 0, 0, 0]; a[+b.dataset.i] = a[+b.dataset.i] ? 0 : 1; all[k] = a; const ks = Object.keys(all).sort().slice(-60), o = {}; ks.forEach(x => o[x] = all[x]); store.set("ptrack", o); if (navigator.vibrate) navigator.vibrate(8); $("#trk").outerHTML = homeTop().match(/<section class="card trk"[\s\S]*?<\/section>/)[0]; fillHome2(); }); }
+function todHijri() { const h = hijriFallback(new Date()); return h || { d: 1, m: 1, y: 1448 }; }

@@ -149,7 +149,7 @@ async function startAt(s, a, toEnd = true) {
 function setMedia() {
   if (!("mediaSession" in navigator) || !P.cur) return;
   const sn = sName(P.cur.s);
-  navigator.mediaSession.metadata = new MediaMetadata({ title: P.cur.b ? "البسملة" : `${sn.ar} · آية ${P.cur.a}`, artist: recName(P.cfg.rec), album: "سكينة" });
+  navigator.mediaSession.metadata = new MediaMetadata({ title: P.cur.b ? "البسملة" : `${sn.ar} · آية ${P.cur.a}`, artist: recName(P.cfg.rec), album: "نورلي" });
   navigator.mediaSession.setActionHandler("play", resumeP);
   navigator.mediaSession.setActionHandler("pause", pauseP);
   navigator.mediaSession.setActionHandler("nexttrack", () => skip(1));
@@ -195,7 +195,7 @@ async function viewHome() {
   const lastName = last ? sName(last.s).ar : "";
   $("#mn").innerHTML = `
   <section class="hero">
-    <div class="bar"><span class="brand">سكينة</span><button class="ib" id="themeBtn" aria-label="الوضع الليلي">${svg(theme === "dark" ? "sun" : "moon")}</button></div>
+    <div class="bar"><span class="brand">نورلي</span><button class="ib" id="themeBtn" aria-label="الوضع الليلي">${svg(theme === "dark" ? "sun" : "moon")}</button></div>
     <h2>بسم الله الرحمن الرحيم</h2>
     <p>مصحف المدينة بالرسم العثماني، مع التلاوة والتفسير الميسر والترجمة الإنجليزية.</p>
   </section>

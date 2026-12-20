@@ -1,5 +1,5 @@
 "use strict";
-/* سكينة: الحساب، رفع التلاوات، المراجعة، المجتمع، التذكير، التوجيه */
+/* نورلي: الحساب، رفع التلاوات، المراجعة، المجتمع، التذكير، التوجيه */
 
 /* ---------- الحساب ---------- */
 async function viewAccount() {
@@ -13,23 +13,19 @@ async function viewAccount() {
    </div>
    <label class="chk"><input type="checkbox" id="wn" ${w.notify ? "checked" : ""}> تفعيل إشعارات التذكير بالورد والمحفوظ</label>
    <div class="cap" id="wnote">${("Notification" in window) ? "تصل الإشعارات عندما يكون الموقع أو التطبيق المثبّت مفتوحاً في الخلفية." : "هذا المتصفح لا يدعم الإشعارات. سيظهر التذكير داخل الموقع."}</div>
-   <div class="h">وضع الإلزام</div>
-   <label class="chk"><input type="checkbox" id="iz" ${store.get("ilzam", false) ? "checked" : ""}> تفعيل وضع الإلزام عند فتح الموقع</label>
-   <div class="cap">لازم تخلص صفحة مصحف أو دور تسبيح قبل ما تقفل. في تطبيق الأندرويد الوضع ده مفعّل دايماً.</div>
    <div class="h">المظهر</div>
    <label class="chk"><input type="checkbox" id="dk" ${theme === "dark" ? "checked" : ""}> الوضع الليلي</label>`;
   const legal = `<div class="cap" style="margin:14px 0 0"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a></div>`;
   const saveSettings = () => {
     $("#wg").onchange = $("#wt").onchange = () => { const c = wird(); c.goal = clamp(+$("#wg").value || 4, 1, 60); c.time = $("#wt").value || "05:30"; store.set("wird", c); toast("تم الحفظ"); };
     $("#dk").onchange = () => toggleTheme();
-    const iz = $("#iz"); if (iz) iz.onchange = () => { store.set("ilzam", iz.checked); toast(iz.checked ? "هيتفعّل مع الفتح الجاي" : "اتقفل"); };
     $("#wn").onchange = async e => {
       const c = wird();
       if (e.target.checked) {
         if (!("Notification" in window)) { e.target.checked = false; return toast("المتصفح لا يدعم الإشعارات"); }
         const p = await Notification.requestPermission();
         if (p !== "granted") { e.target.checked = false; return toast("لم يتم السماح بالإشعارات"); }
-        c.notify = true; store.set("wird", c); notifyNow("سكينة", "تم تفعيل التذكير. سنذكرك بوردك كل يوم."); 
+        c.notify = true; store.set("wird", c); notifyNow("نورلي", "تم تفعيل التذكير. سنذكرك بوردك كل يوم."); 
       } else { c.notify = false; store.set("wird", c); }
     };
   };
@@ -65,7 +61,7 @@ async function viewAccount() {
 /* ---------- التلاوات المجتمعية ---------- */
 const commURL = p => `${SB.url}/storage/v1/object/public/sk-approved/${p}`;
 async function viewCommunity() {
-  await getMeta(); V.name = "community"; setTab("library"); topbar("تلاوات المجتمع", "تسجيلات رفعها مستمعون وراجعها فريق سكينة", backBtn("#/library"));
+  await getMeta(); V.name = "community"; setTab("library"); topbar("تلاوات المجتمع", "تسجيلات رفعها مستمعون وراجعها فريق نورلي", backBtn("#/library"));
   $("#mn").innerHTML = `<div class="pad"><div class="form" style="margin:0"><label class="full">السورة<select id="cf"><option value="0">كل السور</option>${META.surahs.map(s => `<option value="${s.n}">${AR(s.n)}. ${s.ar}</option>`).join("")}</select></label></div></div><div id="cl"><div class="empty">جارٍ التحميل...</div></div>${adSlot("community-bottom")}
   <div class="pad"><a class="btn" href="#/upload">${svg("mic")} ارفع تلاوتك</a></div>`;
   const load = async () => {

@@ -142,9 +142,14 @@ function nextPrayer() {
 }
 /* ===== 2) الأذان: المؤذنون، المشغل، شاشة الأذان ===== */
 const MUEZZINS = [
-  { id: "fakhri", n: "صباح فخري", d: "أذان شامي · صوت واسع", f: "audio/adhan-1.mp3" },
-  { id: "aaqib", n: "عاقب عزيز", d: "أذان عذب · تسجيل نظيف", f: "audio/adhan-2.mp3" },
-  { id: "hadi", n: "أذان هادئ", d: "تسجيل استوديو هادئ", f: "audio/adhan.mp3" }
+  { id: "fakhri", n: "صباح فخري", d: "أذان شامي · ملكية عامة", f: "audio/adhan-1.mp3" },
+  { id: "emran", n: "محمد عمران", d: "مؤذن مصري · أذان الفجر", f: "audio/adhan-3.mp3" },
+  { id: "maati", n: "يوسف معاطي", d: "مؤذن مصري", f: "audio/adhan-6.mp3" },
+  { id: "haram", n: "أذان الحرم المكي", d: "أذان المغرب · مكة المكرمة", f: "audio/adhan-5.mp3" },
+  { id: "surayhi", n: "الشيخ سريحي", d: "أذان العصر · المسجد النبوي", f: "audio/adhan-4.mp3" },
+  { id: "bahtimy", n: "البهتيمي", d: "أذان مصري", f: "audio/adhan-7.mp3" },
+  { id: "aaqib", n: "عاقب عزيز", d: "أذان عذب · CC0", f: "audio/adhan-2.mp3" },
+  { id: "hadi", n: "أذان هادئ", d: "تسجيل استوديو", f: "audio/adhan.mp3" }
 ];
 const muezzinOf = id => MUEZZINS.find(m => m.id === id) || MUEZZINS[0];
 

@@ -1,6 +1,6 @@
 const V = "noorly-v1";
 const SHELL = "noorly-shell-" + V, DATA = "quran-data-v1";
-const CORE = ["./", "index.html", "style.css", "addons.css", "addons2.css", "noorly.css", "app.js", "app2.js", "app3.js", "app4.js", "app5.js", "native.js", "privacy.html", "terms.html", "manifest.webmanifest", "fonts/AmiriQuran.ttf", "fonts/Plex-Regular.ttf", "fonts/Plex-Bold.ttf", "fonts/Sakina.ttf", "fonts/Amiri-Regular.ttf", "fonts/Amiri-Bold.ttf", "icons/icon-192.png", "icons/icon-512.png", "data/meta.json", "data/azkar.json", "audio/adhan.mp3", "audio/adhan-1.mp3", "audio/adhan-2.mp3"];
+const CORE = ["./", "index.html", "style.css", "addons.css", "addons2.css", "noorly.css", "app.js", "app2.js", "app3.js", "app4.js", "app5.js", "native.js", "privacy.html", "terms.html", "manifest.webmanifest", "fonts/AmiriQuran.ttf", "fonts/Plex-Regular.ttf", "fonts/Plex-Bold.ttf", "fonts/Sakina.ttf", "fonts/Amiri-Regular.ttf", "fonts/Amiri-Bold.ttf", "icons/icon-192.png", "icons/icon-512.png", "data/meta.json", "data/azkar.json", "audio/adhan.mp3", "audio/adhan-1.mp3", "audio/adhan-2.mp3", "audio/adhan-3.mp3", "audio/adhan-4.mp3", "audio/adhan-5.mp3", "audio/adhan-6.mp3", "audio/adhan-7.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("noorly-shell-") && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

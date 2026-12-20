@@ -154,15 +154,13 @@ function adhScreenHTML() {
     <div class="adhn-in">
       <div class="adhn-art">
         <svg viewBox="0 0 260 160" class="adhn-mosque" aria-hidden="true">
-          <circle cx="130" cy="34" r="15" class="adhn-glow"/>
-          <circle cx="130" cy="34" r="4.5" class="adhn-dot"/>
-          <path d="M130 55v-6" class="adhn-line"/>
-          <path d="M52 142V92c0-4 3-7 7-7s7 3 7 7v50" class="adhn-min"/>
-          <path d="M194 142V92c0-4 3-7 7-7s7 3 7 7v50" class="adhn-min"/>
-          <path d="M58 92l1-8 6 5zM202 92l1-8 6 5z" class="adhn-fin"/>
-          <path d="M78 142v-34c0-28 23-50 52-50s52 22 52 50v34" class="adhn-dome"/>
-          <path d="M130 58v-9" class="adhn-line"/>
-          <circle cx="130" cy="46" r="3.4" class="adhn-dot"/>
+          <circle cx="130" cy="22" r="11" class="adhn-glow"/>
+          <circle cx="130" cy="22" r="3.6" class="adhn-dot"/>
+          <g class="adhn-min"><path d="M52 142V76"/><path d="M66 142V76"/><path d="M52 76a7 7 0 0 1 14 0"/><path d="M49 98h20"/></g>
+          <g class="adhn-min"><path d="M194 142V76"/><path d="M208 142V76"/><path d="M194 76a7 7 0 0 1 14 0"/><path d="M191 98h20"/></g>
+          <path d="M78 142v-30c0-29 23-52 52-52s52 23 52 52v30" class="adhn-dome"/>
+          <path d="M130 60v-9" class="adhn-line"/>
+          <circle cx="130" cy="48" r="3.2" class="adhn-dot"/>
           <path d="M16 142h228" class="adhn-ground"/>
         </svg>
         <div class="adhn-rays" aria-hidden="true"></div>

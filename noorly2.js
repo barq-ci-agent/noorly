@@ -54,7 +54,7 @@ function moodCard() {
   if (!list.length) return `<section class="mood-card"><div class="az-h"><b>${svg("heart")} حاسس بإيه؟</b></div><div class="mood-row"><a href="#/mood/sad">حزين</a></div></section>`;
   return `<section class="mood-card">
     <div class="az-h"><b>${svg("heart")} حاسس بإيه؟</b><small>آيات وأدعية على قد حالك</small></div>
-    <div class="mood-row">${list.map(m => `<a href="#/mood/${m.id}">${m.name}</a>`).join("")}</div>
+    <div class="mood-row wrap">${list.map(m => `<a href="#/mood/${m.id}">${m.name}</a>`).join("")}</div>
   </section>`;
 }
 
@@ -72,6 +72,7 @@ async function viewMood(id) {
       <a class="btn ghost sm" href="#/tasbih">${svg("beads")} السبحة</a>
     </div>
     <div class="sh2"><h3>حالات تانية</h3></div>
-    <div class="mood-row wide">${d.moods.filter(x => x.id !== m.id).map(x => `<a href="#/mood/${x.id}">${x.name}</a>`).join("")}</div>`;
+    <div class="mood-row wide">${d.moods.filter(x => x.id !== m.id).map(x => `<a href="#/mood/${x.id}">${x.name}</a>`).join("")}</div>
+    <div class="mood-end"></div>`;
   syncNavActive("mood");
 }

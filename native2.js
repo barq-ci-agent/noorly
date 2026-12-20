@@ -4,6 +4,7 @@
   const A = window.AndroidNative;
   if (!A) return;
   window.__noWebAdhan = true;
+  try { if (navigator.serviceWorker && navigator.serviceWorker.register) navigator.serviceWorker.register = function () { return Promise.reject(new Error("native app")); }; } catch (e) {}
   const epochFor = (y, m, d, hhmm, tz) => {
     const [h, mi] = hhmm.split(":").map(Number);
     const guess = Date.UTC(y, m - 1, d, h, mi, 0);
@@ -28,6 +29,21 @@
     } catch (e) {}
   }
   window.__noorlySync = push;
+
+  const fmtT = ms => {
+    if (!ms) return "لسه";
+    try { return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", numberingSystem: "latn" }).format(new Date(ms)); } catch (e) { return new Date(ms).toLocaleString(); }
+  };
+  function paintUpdate() {
+    const el = document.getElementById("nupd");
+    if (!el) return;
+    let t = 0; try { t = A.lastUpdate(); } catch (e) {}
+    el.innerHTML = `آخر تحديث: ${fmtT(t)} · <a href="#" id="nupdNow">تحقق الآن</a>`;
+    const b = document.getElementById("nupdNow");
+    if (b) b.onclick = ev => { ev.preventDefault(); try { A.checkUpdate(); } catch (e) {} el.textContent = "بيتحقق…"; setTimeout(paintUpdate, 5000); };
+  }
+  window.addEventListener("hashchange", () => setTimeout(paintUpdate, 700));
+  setTimeout(paintUpdate, 3500);
   setTimeout(() => { try { A.askNotifications(); } catch (e) {} push(); }, 2500);
   setTimeout(() => { try { const d = typeof dz === "function" ? dz() : { on: false, min: 60 }; A.setAdhkar(!!d.on, +d.min || 60); } catch (e) {} }, 3000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) push(); });

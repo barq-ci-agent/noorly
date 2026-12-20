@@ -149,33 +149,33 @@ const muezzinOf = id => MUEZZINS.find(m => m.id === id) || MUEZZINS[0];
 let adhAudio = null, adhPlaying = null, adhTimer = null, lastFired = "";
 
 function adhScreenHTML() {
-  return `<div class="adh-bg"></div>
-    <div class="adh-in">
-      <div class="adh-art">
-        <svg viewBox="0 0 240 150" class="adh-mosque" aria-hidden="true">
-          <circle cx="120" cy="46" r="26" class="adh-glow"/>
-          <path d="M120 14v-6" class="adh-line"/>
-          <path d="M40 150V96c0-16 12-26 24-26s24 10 24 26v54" class="adh-min"/>
-          <path d="M152 150V96c0-16 12-26 24-26s24 10 24 26v54" class="adh-min"/>
-          <path d="M78 150v-38c0-23 19-40 42-40s42 17 42 40v38" class="adh-dome"/>
-          <path d="M120 64V54" class="adh-line"/>
-          <path d="M2 150h236" class="adh-ground"/>
+  return `<div class="adhn-bg"></div>
+    <div class="adhn-in">
+      <div class="adhn-art">
+        <svg viewBox="0 0 240 150" class="adhn-mosque" aria-hidden="true">
+          <circle cx="120" cy="46" r="26" class="adhn-glow"/>
+          <path d="M120 14v-6" class="adhn-line"/>
+          <path d="M40 150V96c0-16 12-26 24-26s24 10 24 26v54" class="adhn-min"/>
+          <path d="M152 150V96c0-16 12-26 24-26s24 10 24 26v54" class="adhn-min"/>
+          <path d="M78 150v-38c0-23 19-40 42-40s42 17 42 40v38" class="adhn-dome"/>
+          <path d="M120 64V54" class="adhn-line"/>
+          <path d="M2 150h236" class="adhn-ground"/>
         </svg>
-        <div class="adh-rays" aria-hidden="true"></div>
+        <div class="adhn-rays" aria-hidden="true"></div>
       </div>
-      <div class="adh-k">حان الآن وقت صلاة</div>
+      <div class="adhn-k">حان الآن وقت صلاة</div>
       <h2 id="adh-name">المغرب</h2>
-      <div class="adh-time" id="adh-time"></div>
-      <div class="adh-mz" id="adh-mz"></div>
-      <button class="adh-stop" id="adh-stop">${svg("stop")}<span>إيقاف الأذان</span></button>
-      <div class="adh-vol"><span>${svg("snd")}</span><input type="range" id="adh-vol" min="0" max="100" value="90" aria-label="مستوى الصوت"></div>
-      <button class="adh-x" id="adh-x">إغلاق الشاشة</button>
+      <div class="adhn-time" id="adh-time"></div>
+      <div class="adhn-mz" id="adh-mz"></div>
+      <button class="adhn-stop" id="adh-stop">${svg("stop")}<span>إيقاف الأذان</span></button>
+      <div class="adhn-vol"><span>${svg("snd")}</span><input type="range" id="adh-vol" min="0" max="100" value="90" aria-label="مستوى الصوت"></div>
+      <button class="adhn-x" id="adh-x">إغلاق الشاشة</button>
     </div>`;
 }
 function adhEl() { return document.getElementById("adh"); }
 function openAdhScreen(prayerName, time, mz) {
   let el = adhEl();
-  if (!el) { el = document.createElement("div"); el.id = "adh"; el.className = "adh"; document.body.appendChild(el); }
+  if (!el) { el = document.createElement("div"); el.id = "adh"; el.className = "adhn"; document.body.appendChild(el); }
   el.innerHTML = adhScreenHTML();
   el.hidden = false;
   document.getElementById("adh-name").textContent = prayerName;

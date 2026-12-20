@@ -274,6 +274,7 @@ function startReminders() { clearInterval(remTimer); remTimer = setInterval(tick
 try { startReminders(); } catch (e) {}
 
 /* ===== 3) شاشة المواقيت ===== */
+const dz = () => Object.assign({ on: false, min: 60 }, store.get("dhikr", {}));
 function citySheet(onPick) {
   const el = document.createElement("div");
   el.className = "cs";
@@ -352,6 +353,13 @@ async function viewPrayer() {
         <button class="btn sm ghost" id="rTest" style="margin-top:10px">${svg("bell")} جرّب تنبيه دلوقتي</button>
         <div class="cap" style="margin-inline:0">التنبيه بيوصل والتطبيق مفتوح أو في الخلفية. لو التطبيق مقفول خالص، المتصفحات ما بتبعتش تنبيه من غير سيرفر إشعارات — ده اللي تطبيق الأندرويد هيحله.</div>
       </div>
+      <div class="h">تذكير الذكر</div>
+      <div class="card">
+        <label class="chk"><input type="checkbox" id="dzOn" ${dz().on ? "checked" : ""}> تذكيرات ذكر قصيرة على فترات</label>
+        <div class="dz-row"><span>كل</span><select id="dzMin" class="tin">${[15, 30, 60, 120, 180, 240].map(m => `<option value="${m}" ${dz().min === m ? "selected" : ""}>${m < 60 ? m + " دقيقة" : (m / 60) + " ساعة"}</option>`).join("")}</select></div>
+        <button class="btn sm ghost" id="dzTest" style="margin-top:8px">${svg("bell")} جرّب تذكير دلوقتي</button>
+        <div class="cap" style="margin-inline:0">تذكيرات قصيرة: استغفر الله العظيم، سبحان الله، لا إله إلا الله، اللهم صلِّ على محمد… ${window.AndroidNative ? "بتوصل حتى لو التطبيق مقفول، وبتفضل شغالة بعد ريستارت الفون." : "على الموقع بتوصل والتطبيق مفتوح أو في الخلفية؛ مع تطبيق الأندرويد بتوصل والفون مقفول."} لو الفون صامت بتظهر من غير صوت.</div>
+      </div>
       <div class="note">
         <b>${svg("bell")} الأذان والفون مقفول</b>
         <p>الموقع المثبّت بيشتغل والأذان شغّال طالما التطبيق مفتوح أو في الخلفية. لكن الصوت مع الفون المقفول (شاشة مقفولة) المتصفحات ما بتسمحش بيه — ده محتاج تطبيق أندرويد أصلي، وهو اللي جاي في الخطوة الجاية. على الموقع: الأذان بيشتغل بشاشة كاملة وزرار إيقاف واضح.</p>
@@ -383,6 +391,9 @@ async function viewPrayer() {
     $("#rWird").onchange = e => saveRem({ wird: e.target.checked });
     $("#rSabahT").onclick = () => timeSheet($("#rSabahT").dataset.t, v => { $("#rSabahT").dataset.t = v; $("#rSabahT").textContent = t12(v); saveRem({ sabahT: v }); });
     $("#rMasaaT").onclick = () => timeSheet($("#rMasaaT").dataset.t, v => { $("#rMasaaT").dataset.t = v; $("#rMasaaT").textContent = t12(v); saveRem({ masaaT: v }); });
+    $("#dzOn").onchange = e => { const o = Object.assign(dz(), { on: e.target.checked }); store.set("dhikr", o); if (window.AndroidNative && AndroidNative.setAdhkar) { try { AndroidNative.setAdhkar(o.on, o.min); } catch (err) {} } };
+    $("#dzMin").onchange = e => { const o = Object.assign(dz(), { min: +e.target.value }); store.set("dhikr", o); if (window.AndroidNative && AndroidNative.setAdhkar) { try { AndroidNative.setAdhkar(o.on, o.min); } catch (err) {} } toast("تم حفظ الفترة"); };
+    $("#dzTest").onclick = () => { if (window.AndroidNative && AndroidNative.testAdhkar) { try { AndroidNative.testAdhkar(); return; } catch (e) {} } try { notifyNow("ذكر", "استغفر الله العظيم"); } catch (e) {} toast("اتبعت تذكير تجريبي"); };
     $("#rTest").onclick = async () => {
       if ("Notification" in window && Notification.permission !== "granted") { try { await Notification.requestPermission(); } catch (e) {} }
       try { notifyNow("نورلي", "ده شكل التنبيه — بيوصلك في وقته لو التطبيق مفتوح أو في الخلفية."); } catch (e) { toast("الإشعارات مش مسموحة في المتصفح ده"); }

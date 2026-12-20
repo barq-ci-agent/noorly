@@ -29,6 +29,7 @@
   }
   window.__noorlySync = push;
   setTimeout(() => { try { A.askNotifications(); } catch (e) {} push(); }, 2500);
+  setTimeout(() => { try { const d = typeof dz === "function" ? dz() : { on: false, min: 60 }; A.setAdhkar(!!d.on, +d.min || 60); } catch (e) {} }, 3000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) push(); });
   setInterval(push, 6 * 3600 * 1000);
 })();

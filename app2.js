@@ -171,7 +171,7 @@ async function viewHome() {
     </a>
   </div>
   ${spaces()}
-  <a class="dlcard" href="noorly-1.1.apk" download>
+  <a class="dlcard" href="noorly-1.2.apk" download>
     <span class="dl-i">${svg("dl")}</span>
     <div><b>حمّل تطبيق نورلي للأندرويد</b><small>الأذان شغّال والفون مقفول · شغّال أوفلاين</small></div>
     <span class="go">${svg("left")}</span>

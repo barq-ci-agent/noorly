@@ -145,7 +145,7 @@ function bindPlayTiles(root) { $$("[data-play]", root).forEach(b => b.onclick = 
 
 /* ---------- الرئيسية ---------- */
 async function viewHome() {
-  V.name = "home"; V.pages = null; setTab("home"); $("#hd").innerHTML = "";
+  V.name = "home"; V.pages = null; setTab("home"); $("#hd").innerHTML = ""; $("#mn").classList.add("home");
   await getMeta();
   const last = store.get("last", null), w = wird(), done = readToday(), goal = Math.max(1, w.goal), pct = Math.min(100, Math.round(done / goal * 100));
   const hf = hifzToday(), st = streak();

@@ -67,6 +67,7 @@ function rawTimes(y, m, d, lat, lon, tzH) {
   return out;
 }
 const two = n => String(n).padStart(2, "0");
+const N = n => String(n);
 const hm = h => { const m = Math.round(h * 60); return two(Math.floor(m / 60) % 24) + ":" + two(m % 60); };
 
 function tzOffsetHours(date, tz) {
@@ -152,14 +153,17 @@ function adhScreenHTML() {
   return `<div class="adhn-bg"></div>
     <div class="adhn-in">
       <div class="adhn-art">
-        <svg viewBox="0 0 240 150" class="adhn-mosque" aria-hidden="true">
-          <circle cx="120" cy="46" r="26" class="adhn-glow"/>
-          <path d="M120 14v-6" class="adhn-line"/>
-          <path d="M40 150V96c0-16 12-26 24-26s24 10 24 26v54" class="adhn-min"/>
-          <path d="M152 150V96c0-16 12-26 24-26s24 10 24 26v54" class="adhn-min"/>
-          <path d="M78 150v-38c0-23 19-40 42-40s42 17 42 40v38" class="adhn-dome"/>
-          <path d="M120 64V54" class="adhn-line"/>
-          <path d="M2 150h236" class="adhn-ground"/>
+        <svg viewBox="0 0 260 160" class="adhn-mosque" aria-hidden="true">
+          <circle cx="130" cy="34" r="15" class="adhn-glow"/>
+          <circle cx="130" cy="34" r="4.5" class="adhn-dot"/>
+          <path d="M130 55v-6" class="adhn-line"/>
+          <path d="M52 142V92c0-4 3-7 7-7s7 3 7 7v50" class="adhn-min"/>
+          <path d="M194 142V92c0-4 3-7 7-7s7 3 7 7v50" class="adhn-min"/>
+          <path d="M58 92l1-8 6 5zM202 92l1-8 6 5z" class="adhn-fin"/>
+          <path d="M78 142v-34c0-28 23-50 52-50s52 22 52 50v34" class="adhn-dome"/>
+          <path d="M130 58v-9" class="adhn-line"/>
+          <circle cx="130" cy="46" r="3.4" class="adhn-dot"/>
+          <path d="M16 142h228" class="adhn-ground"/>
         </svg>
         <div class="adhn-rays" aria-hidden="true"></div>
       </div>
@@ -419,17 +423,17 @@ async function viewTasbih() {
     const C = 2 * Math.PI * 88;
     $("#mn").innerHTML = `<div class="pad tz">
       <div class="tz-head">
-        <div class="tz-stat"><b>${AR(st.today)}</b><small>تسبيحة اليوم</small></div>
-        <div class="tz-stat"><b>${AR(st.rounds)}</b><small>دورات</small></div>
-        <div class="tz-stat"><b>${AR(tStreak(st.hist))}</b><small>يوم متصل</small></div>
+        <div class="tz-stat"><b>${N(st.today)}</b><small>تسبيحة اليوم</small></div>
+        <div class="tz-stat"><b>${N(st.rounds)}</b><small>دورات</small></div>
+        <div class="tz-stat"><b>${N(tStreak(st.hist))}</b><small>يوم متصل</small></div>
       </div>
       <button class="tz-ring" id="tzRing" aria-label="اضغط للتسبيح">
         <svg viewBox="0 0 200 200" aria-hidden="true">
           <circle cx="100" cy="100" r="88" class="tz-bg"/>
           <circle cx="100" cy="100" r="88" class="tz-arc" id="tzArc" stroke-dasharray="${C}" stroke-dashoffset="${C - C * pct / 100}"/>
         </svg>
-        <span class="tz-n" id="tzN">${AR(st.c)}</span>
-        <span class="tz-of" id="tzOf">${st.target ? "من " + AR(st.target) : "بلا حد"}</span>
+        <span class="tz-n" id="tzN">${N(st.c)}</span>
+        <span class="tz-of" id="tzOf">${st.target ? "من " + N(st.target) : "بلا حد"}</span>
         <span class="tz-hint">اضغط</span>
       </button>
       <div class="tz-dh q" id="tzDh">${esc(d.t)}</div>
@@ -442,14 +446,14 @@ async function viewTasbih() {
       <div class="tz-chips" id="tzChips">${list.map((x, k) => `<button class="tz-c ${k === st.i ? "on" : ""}" data-k="${k}">${esc(x.t)}</button>`).join("")}<button class="tz-c add" id="tzAdd">${svg("plus")} ذكر</button></div>
       <div class="tz-tgts">
         <span>الهدف</span>
-        ${[33, 99, 100, 1000, 0].map(v => `<button class="tz-g ${st.target === v ? "on" : ""}" data-g="${v}">${v ? AR(v) : "بلا حد"}</button>`).join("")}
+        ${[33, 99, 100, 1000, 0].map(v => `<button class="tz-g ${st.target === v ? "on" : ""}" data-g="${v}">${v ? N(v) : "بلا حد"}</button>`).join("")}
       </div>
-      ${st.seq ? `<div class="tz-seq">ورد ما بعد الصلاة · ${AR(st.si + 1)} من ${AR(st.seq.length)} <button id="tzSeqX">إلغاء</button></div>` : `<button class="btn ghost sm" id="tzSeq">ورد ما بعد الصلاة (٣٣ + ٣٣ + ٣٤)</button>`}
+      ${st.seq ? `<div class="tz-seq">ورد ما بعد الصلاة · ${N(st.si + 1)} من ${N(st.seq.length)} <button id="tzSeqX">إلغاء</button></div>` : `<button class="btn ghost sm" id="tzSeq">ورد ما بعد الصلاة (٣٣ + ٣٣ + ٣٤)</button>`}
       <div class="tz-goal">
-        <div class="tz-gh"><b>هدف اليوم</b><span>${AR(st.today)} / ${AR(st.goal)}</span></div>
+        <div class="tz-gh"><b>هدف اليوم</b><span>${N(st.today)} / ${N(st.goal)}</span></div>
         <div class="prog"><i style="width:${Math.min(100, st.today / Math.max(1, st.goal) * 100)}%"></i></div>
       </div>
-      <div class="tz-hist"><div class="tz-gh"><b>آخر ٧ أيام</b><span>إجمالي ${AR(Object.values(st.hist).reduce((a, b) => a + b, 0))}</span></div>${tHistHTML(st.hist)}</div>
+      <div class="tz-hist"><div class="tz-gh"><b>آخر ٧ أيام</b><span>إجمالي ${N(Object.values(st.hist).reduce((a, b) => a + b, 0))}</span></div>${tHistHTML(st.hist)}</div>
       <div class="tz-note">السبحة بتشتغل من غير إنترنت وبتفتكر مكانك لو قفلت الصفحة. اهتزاز وصوت اختياري.</div>
       ${adSlot("tasbih-bottom")}</div>`;
 
@@ -457,7 +461,7 @@ async function viewTasbih() {
     const paint = () => {
       const p = st.target ? Math.min(100, st.c / st.target * 100) : 0;
       if (arc) arc.setAttribute("stroke-dashoffset", String(C - C * p / 100));
-      if (num) num.textContent = AR(st.c);
+      if (num) num.textContent = N(st.c);
     };
     $("#tzRing").onclick = () => {
       st.c++; st.today++; st.hist[st.day] = (st.hist[st.day] || 0) + 1;
@@ -466,13 +470,13 @@ async function viewTasbih() {
       tsave(st); tick(); buzz(hit ? "done" : "tap");
       paint();
       const th = $(".tz-head"), gh = $(".tz-gh span"), bars = $(".tz-hist");
-      if (th) th.children[0].querySelector("b").textContent = AR(st.today);
-      if (th) th.children[1].querySelector("b").textContent = AR(st.rounds);
-      if (gh) gh.textContent = `${AR(st.today)} / ${AR(st.goal)}`;
-      if (bars) bars.innerHTML = `<div class="tz-gh"><b>آخر ٧ أيام</b><span>إجمالي ${AR(Object.values(st.hist).reduce((a, b) => a + b, 0))}</span></div>` + tHistHTML(st.hist);
-      const of = $("#tzOf"); if (of) of.textContent = st.target ? "من " + AR(st.target) : "بلا حد";
+      if (th) th.children[0].querySelector("b").textContent = N(st.today);
+      if (th) th.children[1].querySelector("b").textContent = N(st.rounds);
+      if (gh) gh.textContent = `${N(st.today)} / ${N(st.goal)}`;
+      if (bars) bars.innerHTML = `<div class="tz-gh"><b>آخر ٧ أيام</b><span>إجمالي ${N(Object.values(st.hist).reduce((a, b) => a + b, 0))}</span></div>` + tHistHTML(st.hist);
+      const of = $("#tzOf"); if (of) of.textContent = st.target ? "من " + N(st.target) : "بلا حد";
       if (hit) {
-        toast("أتممت " + (st.target ? AR(st.target) : "") + " — تقبل الله");
+        toast("أتممت " + (st.target ? N(st.target) : "") + " — تقبل الله");
         if (st.seq) {
           st.si++;
           if (st.si >= st.seq.length) { st.seq = null; st.si = 0; toast("خلصت ورد ما بعد الصلاة"); }

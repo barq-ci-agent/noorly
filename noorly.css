@@ -131,3 +131,9 @@ html[data-theme=dark] .tz-g.on{color:var(--gold2)}
 .cdn{font-size:clamp(28px,8.4vw,40px)!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:720px){.cdn{font-size:clamp(32px,3.4vw,44px)!important}}
 .pcard .adh{flex:0 0 auto}
+
+/* --- إصلاح: الهيدر كان بيتداخل مع المحتوى على الشاشات الكبيرة --- */
+@media (min-width:1024px){
+  #app>#hd{grid-area:hd;min-height:0}
+  #app>main{grid-area:main;min-height:0}
+}

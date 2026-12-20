@@ -244,6 +244,34 @@ function tickAdhan() {
 function startAdhanWatch() { clearInterval(adhTimer); adhTimer = setInterval(tickAdhan, 20000); tickAdhan(); }
 try { startAdhanWatch(); } catch (e) {}
 
+
+/* ===== التنبيهات: أذان، أذكار الصباح والمساء، وتذكير الورد ===== */
+const remCfg = () => Object.assign({ sabah: true, sabahT: "06:00", masaa: true, masaaT: "17:30", wird: true, adhan: true }, store.get("rem", {}));
+const saveRem = o => { store.set("rem", Object.assign(remCfg(), o)); };
+let remTimer = null;
+function minutesNow() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function hmToMin(t) { const [h, m] = String(t || "00:00").split(":").map(Number); return h * 60 + m; }
+function tickReminders() {
+  const c = remCfg(), now = minutesNow(), key = todayKey();
+  const fired = store.get("remFired", {});
+  if (fired.k !== key) { fired.k = key; fired.v = {}; }
+  const fire = (id, title, body) => {
+    if (fired.v[id]) return;
+    fired.v[id] = 1; store.set("remFired", fired);
+    try { notifyNow(title, body); } catch (e) {}
+    toast(title);
+  };
+  if (c.sabah && now >= hmToMin(c.sabahT) && now < hmToMin(c.sabahT) + 90) fire("sabah", "أذكار الصباح", "ابدأ أذكار الصباح — ٢٤ ذكراً في كارت الأذكار.");
+  if (c.masaa && now >= hmToMin(c.masaaT) && now < hmToMin(c.masaaT) + 90) fire("masaa", "أذكار المساء", "وقت أذكار المساء — افتح الأذكار وكمّل وردك.");
+  if (c.wird) {
+    const w = store.get("wird", { time: "05:30" });
+    const t = hmToMin(w.time || "05:30");
+    if (now >= t && now < t + 90) fire("wird", "ورد القرآن", "لسه فاضل من وردك النهاردة — كمّل صفحة ولا اتنين.");
+  }
+}
+function startReminders() { clearInterval(remTimer); remTimer = setInterval(tickReminders, 30000); setTimeout(tickReminders, 4000); }
+try { startReminders(); } catch (e) {}
+
 /* ===== 3) شاشة المواقيت ===== */
 function citySheet(onPick) {
   const el = document.createElement("div");
@@ -313,6 +341,16 @@ async function viewPrayer() {
         </div>
         <div class="cap" style="margin-inline:0">المؤذن المختار: <b>${mz.n}</b> — الأصوات تسجيلات متاحة للاستخدام العام.</div>
       </div>
+      <div class="h">التنبيهات</div>
+      <div class="card">
+        <label class="chk"><input type="checkbox" id="rSabah" ${remCfg().sabah ? "checked" : ""}> تنبيه أذكار الصباح</label>
+        <input type="time" id="rSabahT" value="${remCfg().sabahT}" class="tin">
+        <label class="chk"><input type="checkbox" id="rMasaa" ${remCfg().masaa ? "checked" : ""}> تنبيه أذكار المساء</label>
+        <input type="time" id="rMasaaT" value="${remCfg().masaaT}" class="tin">
+        <label class="chk"><input type="checkbox" id="rWird" ${remCfg().wird ? "checked" : ""}> تذكير ورد القرآن</label>
+        <button class="btn sm ghost" id="rTest" style="margin-top:10px">${svg("bell")} جرّب تنبيه دلوقتي</button>
+        <div class="cap" style="margin-inline:0">التنبيه بيوصل والتطبيق مفتوح أو في الخلفية. لو التطبيق مقفول خالص، المتصفحات ما بتبعتش تنبيه من غير سيرفر إشعارات — ده اللي تطبيق الأندرويد هيحله.</div>
+      </div>
       <div class="note">
         <b>${svg("bell")} الأذان والفون مقفول</b>
         <p>الموقع المثبّت بيشتغل والأذان شغّال طالما التطبيق مفتوح أو في الخلفية. لكن الصوت مع الفون المقفول (شاشة مقفولة) المتصفحات ما بتسمحش بيه — ده محتاج تطبيق أندرويد أصلي، وهو اللي جاي في الخطوة الجاية. على الموقع: الأذان بيشتغل بشاشة كاملة وزرار إيقاف واضح.</p>
@@ -339,6 +377,16 @@ async function viewPrayer() {
       savePcfg({ notify: e.target.checked });
     };
     $$("[data-mz]").forEach(b => b.onclick = () => { savePcfg({ muezzin: b.dataset.mz }); draw(); });
+    $("#rSabah").onchange = e => saveRem({ sabah: e.target.checked });
+    $("#rMasaa").onchange = e => saveRem({ masaa: e.target.checked });
+    $("#rWird").onchange = e => saveRem({ wird: e.target.checked });
+    $("#rSabahT").onchange = e => saveRem({ sabahT: e.target.value || "06:00" });
+    $("#rMasaaT").onchange = e => saveRem({ masaaT: e.target.value || "17:30" });
+    $("#rTest").onclick = async () => {
+      if ("Notification" in window && Notification.permission !== "granted") { try { await Notification.requestPermission(); } catch (e) {} }
+      try { notifyNow("نورلي", "ده شكل التنبيه — بيوصلك في وقته لو التطبيق مفتوح أو في الخلفية."); } catch (e) { toast("الإشعارات مش مسموحة في المتصفح ده"); }
+      toast("اتبعت تنبيه تجريبي");
+    };
     $("#ptry").onclick = () => playAdhan(c.muezzin, np ? np.n : "تجربة", np ? to12(np.today[np.k]) : "");
     $("#pstop").onclick = () => stopAdhan();
     renderMini();
@@ -561,10 +609,10 @@ function homeTop() {
   <section class="az-card">
     <div class="az-h"><b>${svg("sun2")} الأذكار</b><a href="#/azkar">الكل ${svg("left")}</a></div>
     <div class="az-grid">
-      <a href="#/azkar/sabah"><b>الصباح والمساء</b><small>${AR(azDone("sabah"))} من ${AR(azTotal("sabah"))}</small></a>
-      <a href="#/azkar/after"><b>بعد الصلاة</b><small>${AR(azDone("after"))} من ${AR(azTotal("after"))}</small></a>
-      <a href="#/azkar/sleep"><b>النوم</b><small>${AR(azDone("sleep"))} من ${AR(azTotal("sleep"))}</small></a>
-      <a href="#/azkar/duas"><b>أدعية</b><small>${AR(azDone("duas"))} من ${AR(azTotal("duas"))}</small></a>
+      <a href="#/azkar/sabah"><b>الصباح والمساء</b><small>${azDone("sabah")} من ${azTotal("sabah")}</small></a>
+      <a href="#/azkar/after"><b>بعد الصلاة</b><small>${azDone("after")} من ${azTotal("after")}</small></a>
+      <a href="#/azkar/sleep"><b>النوم</b><small>${azDone("sleep")} من ${azTotal("sleep")}</small></a>
+      <a href="#/azkar/duas"><b>أدعية</b><small>${azDone("duas")} من ${azTotal("duas")}</small></a>
     </div>
   </section>
   <section class="card trk" id="trk"><div class="trkh"><b>${svg("check")} صلواتك اليومية (${AR(n5)}/٥)</b><span class="bd fl">${svg("flame")} ${AR(ps.st)} يوم</span><span class="bd pt">${svg("star")} ${AR(ps.pts)} نقطة</span></div>

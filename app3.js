@@ -276,6 +276,7 @@ async function route() {
     else await viewHome();
   } catch (e) { console.error(e); $("#mn").innerHTML = `<div class="empty">تعذر تحميل هذه الشاشة. تحقق من الاتصال ثم أعد المحاولة.</div>`; }
   syncNavActive(seg[0] || "home"); renderSideUser();
+  try { const m = $("#mn"); if (m) m.classList.toggle("home", V.name === "home"); } catch (e) {}
 }
 function syncNavActive(r) {
   const m = { "": "home", mushaf: "mushaf", ayah: "mushaf", search: "search", library: "library", playlist: "library", reciter: "library", account: "account", admin: "account", player: "player", community: "community", upload: "upload", bookmarks: "bm", prayer: "prayer", azkar: "azkar", tasbih: "tasbih", calendar: "calendar", home: "home" };

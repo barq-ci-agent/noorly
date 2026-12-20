@@ -171,3 +171,12 @@ html[data-theme=dark] .az-grid a small{color:var(--gold2)}
 .zr{font-size:11.5px;color:var(--gold);margin-top:4px;letter-spacing:.01em}
 html[data-theme=dark] .zr{color:var(--gold2)}
 @media(min-width:720px){.az-card{margin-inline:auto;max-width:700px}}
+.tin{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:15px;margin:2px 0 10px}
+
+/* --- تخطيط الرئيسية على الشاشات الكبيرة --- */
+@media (min-width:1024px){
+  #mn.home{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-content:start;max-width:1200px;margin-inline:auto;padding:16px 20px 24px}
+  #mn.home > *{margin:0!important;max-width:none!important}
+  #mn.home > .htop,#mn.home > .occ-card,#mn.home > .grid2,#mn.home > .spaces,#mn.home > .shelf,#mn.home > .sh2,#mn.home > .ad{grid-column:1/-1}
+  #mn.home > .az-card{max-width:none}
+}

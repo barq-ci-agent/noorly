@@ -126,6 +126,7 @@ const PNAMES = [["Fajr", "الفجر"], ["Sunrise", "الشروق"], ["Dhuhr", "
 const FIVE = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
 const to12 = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "م" : "ص"; h = h % 12 || 12; return AR(h + ":" + two(m)) + " " + ap; };
 const hms = s => { s = Math.max(0, Math.floor(s)); return AR(two(Math.floor(s / 3600)) + ":" + two(Math.floor(s % 3600 / 60)) + ":" + two(s % 60)); };
+const hmsN = s => { s = Math.max(0, Math.floor(s)); return two(Math.floor(s / 3600)) + ":" + two(Math.floor(s % 3600 / 60)) + ":" + two(s % 60); };
 
 function dayTimes(y, m, d) { const c = pcfg(); return timesForDate(y, m, d, c.lat, c.lon, c.tz); }
 function nextPrayer() {
@@ -287,7 +288,7 @@ async function viewPrayer() {
     $("#mn").innerHTML = `<div class="pad">
       <div class="card pbig" id="pbig">
         ${t ? `<div class="prow"><span class="chip on">${np.tomorrow ? "فجر بكرة" : "الصلاة القادمة"}</span><span class="chip loc">${svg("pin")} ${esc(c.city)}</span></div>
-        <div class="pmain"><div class="adh"><small>الأذان</small><b>${to12(t[np.k])}</b></div><div class="cdw"><small>صلاة ${np.n} · بعد</small><div class="cdn" id="pcd">${hms(np.secs)}</div></div></div>
+        <div class="pmain"><div class="adh"><small>الأذان</small><b>${to12(t[np.k])}</b></div><div class="cdw"><small>صلاة ${np.n} · بعد</small><div class="cdn" id="pcd">${hmsN(np.secs)}</div></div></div>
         <div class="plist">${PNAMES.map(([k, n]) => `<div class="pr ${k === np.k ? "on" : ""} ${k === "Sunrise" ? "sun" : ""}"><span>${n}</span><b>${to12(t[k])}</b></div>`).join("")}</div>
         <div class="pmeta">${svg("globe")} ${esc(c.tz)} · توقيت الجهاز · بدون إنترنت</div>`
         : `<div class="empty" style="padding:20px">تعذر الحساب. اختار المدينة تاني.</div>`}
@@ -316,7 +317,7 @@ async function viewPrayer() {
     clearInterval(box._t);
     box._t = setInterval(() => {
       const e = $("#pcd"); if (!e) return clearInterval(box._t);
-      secs--; if (secs < 0) { clearInterval(box._t); draw(); return; } e.textContent = hms(secs);
+      secs--; if (secs < 0) { clearInterval(box._t); draw(); return; } e.textContent = hmsN(secs);
     }, 1000);
     $("#pchg").onclick = () => citySheet(draw);
     $("#pgeo").onclick = () => {
@@ -565,12 +566,12 @@ async function fillHome() {
     let secs = np.secs;
     const frac = () => Math.min(100, Math.max(0, (nowS + (np.secs - secs) - prev) / Math.max(1, nxt - prev) * 100));
     box.innerHTML = `<div class="prow"><span class="chip on">الصلاة القادمة</span><span class="chip loc">${svg("pin")} ${esc(c.city)}</span></div>
-     <div class="pmain"><div class="adh"><small>الأذان</small><b>${to12(t[np.k])}</b></div><div class="cdw"><small>صلاة ${np.n} · بعد</small><div class="cdn" id="hcd">${hms(secs)}</div></div></div>
+     <div class="pmain"><div class="adh"><small>الأذان</small><b>${to12(t[np.k])}</b></div><div class="cdw"><small>صلاة ${np.n} · بعد</small><div class="cdn" id="hcd">${hmsN(secs)}</div></div></div>
      <div class="pbar"><i id="hbar" style="width:${frac()}%"></i></div>
      <div class="p5">${FIVE.map(([k, n]) => `<a href="#/prayer" class="${k === np.k ? "on" : ""}"><span>${n}</span><b>${to12(t[k])}</b></a>`).join("")}</div>
      <a class="pgo" href="#/prayer">الأذان والمؤذن · ${esc(muezzinOf(c.muezzin).n)} ${svg("left")}</a>`;
     clearInterval(box._t);
-    box._t = setInterval(() => { const e = $("#hcd"); if (!e) return clearInterval(box._t); secs--; if (secs < 0) { clearInterval(box._t); fillHome(); return; } e.textContent = hms(secs); const b = $("#hbar"); if (b) b.style.width = frac() + "%"; }, 1000);
+    box._t = setInterval(() => { const e = $("#hcd"); if (!e) return clearInterval(box._t); secs--; if (secs < 0) { clearInterval(box._t); fillHome(); return; } e.textContent = hmsN(secs); const b = $("#hbar"); if (b) b.style.width = frac() + "%"; }, 1000);
   } catch (e) {
     box.innerHTML = `<div class="pnone"><span class="oi">${svg("clock")}</span><div><b>مواقيت الصلاة</b><small>اختار مدينتك لعرض المواقيت</small></div><a class="btn sm" href="#/prayer">اختار المدينة</a></div>`;
   }

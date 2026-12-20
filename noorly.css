@@ -127,10 +127,10 @@ html[data-theme=dark] .tz-g.on{color:var(--gold2)}
 }
 
 /* --- ضبط كارت الصلاة: العدّاد ما يتخطاش حدود الكارت --- */
-.pmain{flex-wrap:nowrap;align-items:center;gap:10px}
-.cdw{flex:1 1 auto;min-width:0}
-.cdn{font-size:clamp(28px,8.4vw,40px)!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:720px){.cdn{font-size:clamp(32px,3.4vw,44px)!important}}
+.pmain{flex-wrap:nowrap;align-items:center;gap:8px}
+.cdw{flex:1 1 auto;min-width:0;overflow:hidden}
+.cdn{font-size:clamp(22px,6.6vw,38px)!important;letter-spacing:0!important;white-space:nowrap;direction:ltr;text-align:center;font-family:"Plex",system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;overflow:visible}
+@media(min-width:720px){.cdn{font-size:clamp(28px,3.2vw,44px)!important}}
 .pcard .adh{flex:0 0 auto}
 
 /* --- إصلاح: الهيدر كان بيتداخل مع المحتوى على الشاشات الكبيرة --- */
@@ -144,3 +144,9 @@ html[data-theme=dark] .tz-g.on{color:var(--gold2)}
 .pbig .cdw{min-width:0}
 .pbig .cdn{min-width:0}
 .tz-n{font-family:"Plex",system-ui,sans-serif!important;font-weight:700;letter-spacing:-.01em}
+
+/* --- العدّاد التنازلي: ما يخرجش بره الكارت --- */
+.pbig .cdw{flex:1 1 auto;min-width:0}
+.pbig .cdn{max-width:100%}
+.pbig .adh{flex:0 0 auto;min-width:78px}
+@media (max-width:380px){.cdn{font-size:clamp(20px,6vw,30px)!important}.pbig .adh{min-width:70px}}

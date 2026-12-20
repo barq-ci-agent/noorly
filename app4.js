@@ -357,13 +357,13 @@ async function viewAzkar(set) {
   await getMeta(); const az = await getAz(); V.name = "azkar";
   const h = new Date().getHours(); set = az[set] ? set : (h >= 4 && h < 15 ? "sabah" : h >= 15 && h < 22 ? "sabah" : "sleep");
   const title = set === "sabah" ? (h >= 15 || h < 4 ? "أذكار المساء" : "أذكار الصباح") : az[set].title;
-  topbar(title, "من حصن المسلم · اضغط على الذكر لعدّ التكرار", backBtn("#/"));
+  topbar(title, set === "duas" ? "آيات قرآنية · اضغط على الدعاء لعدّ التكرار" : "من حصن المسلم · اضغط على الذكر لعدّ التكرار", backBtn("#/"));
   const st = store.get("azk", {}); if (st.k !== todayKey()) { st.k = todayKey(); st.v = {}; } st.v[set] = st.v[set] || {};
   const left = i => Math.max(0, az[set].items[i].n - (st.v[set][i] || 0));
   const tabs = [["sabah", "الصباح والمساء"], ["after", "بعد الصلاة"], ["sleep", "النوم"], ["wake", "الاستيقاظ"], ["duas", "أدعية"]];
   $("#mn").innerHTML = `<div class="seg" style="margin-top:14px;flex-wrap:wrap">${tabs.map(([k, t]) => `<button data-z="${k}" class="${k === set ? "on" : ""}">${t}</button>`).join("")}</div>
   <div class="cap" id="zp"></div><div class="zlist">${az[set].items.map((x, i) => `<button class="zk ${left(i) === 0 ? "done" : ""}" data-i="${i}"><div class="zt">${esc(x.t)}</div>${x.ref ? `<div class="zr">${esc(x.ref)}</div>` : ""}<div class="zn"><span>${left(i) === 0 ? "تم" : "المتبقي"}</span><b>${left(i) === 0 ? "✓" : AR(left(i))}</b></div></button>`).join("")}</div>${adSlot("azkar-bottom")}
-  <div class="foot">المصدر: حصن المسلم (hisnmuslim.com)</div>`;
+  <div class="foot">${set === "duas" ? "المصدر: القرآن الكريم" : "المصدر: حصن المسلم (hisnmuslim.com)"}</div>`;
   const prog = () => { const d = az[set].items.filter((_, i) => left(i) === 0).length; $("#zp").textContent = `أتممت ${AR(d)} من ${AR(az[set].items.length)}`; }; prog();
   $$("[data-z]").forEach(b => b.onclick = () => go("#/azkar/" + b.dataset.z));
   $$(".zk").forEach(b => b.onclick = () => {

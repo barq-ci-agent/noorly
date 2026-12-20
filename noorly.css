@@ -226,3 +226,12 @@ html[data-theme=dark] .zr{color:var(--gold2)}
 [data-theme="light"] .ts-list button,[data-theme="light"] .ts-ap button,[data-theme="light"] .tpb{background:#f3f6f2;border-color:#e4e8e3}
 
 .mood-end{height:calc(var(--tabh) + 26px)}
+
+.dlcard{display:flex;align-items:center;gap:12px;margin:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#1d4d3a,#2f6b4f);color:#f2efe4;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.dlcard .dl-i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);flex:0 0 auto}
+.dlcard .dl-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.dlcard div{flex:1;min-width:0}
+.dlcard b{display:block;font-size:14.5px}
+.dlcard small{display:block;font-size:11.5px;opacity:.8;margin-top:2px}
+.dlcard .go{opacity:.8;display:flex}
+.dlcard .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}

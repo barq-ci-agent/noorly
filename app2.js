@@ -171,6 +171,11 @@ async function viewHome() {
     </a>
   </div>
   ${spaces()}
+  <a class="dlcard" href="noorly-1.1.apk" download>
+    <span class="dl-i">${svg("dl")}</span>
+    <div><b>حمّل تطبيق نورلي للأندرويد</b><small>الأذان شغّال والفون مقفول · شغّال أوفلاين</small></div>
+    <span class="go">${svg("left")}</span>
+  </a>
   ${adSlot("home-top")}
   <div class="shelf"><div class="sh"><h3>القرّاء</h3><a href="#/library">المكتبة</a></div>
     <div class="hrow">${order.map(recCard).join("")}</div></div>

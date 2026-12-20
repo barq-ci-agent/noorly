@@ -1,0 +1,34 @@
+"use strict";
+/* ===== جسر تطبيق أندرويد: جدولة الأذان بمنبهات دقيقة ===== */
+(() => {
+  const A = window.AndroidNative;
+  if (!A) return;
+  window.__noWebAdhan = true;
+  const epochFor = (y, m, d, hhmm, tz) => {
+    const [h, mi] = hhmm.split(":").map(Number);
+    const guess = Date.UTC(y, m - 1, d, h, mi, 0);
+    let off = tzOffsetHours(new Date(guess), tz);
+    off = tzOffsetHours(new Date(guess - off * 3600000), tz);
+    return guess - off * 3600000;
+  };
+  function push() {
+    try {
+      const c = pcfg(), out = [], now = Date.now(), base = nowInTz(c.tz);
+      for (let i = 0; i < 14; i++) {
+        const dd = new Date(Date.UTC(base.y, base.m - 1, base.d + i, 12));
+        const y = dd.getUTCFullYear(), mo = dd.getUTCMonth() + 1, da = dd.getUTCDate();
+        const t = timesForDate(y, mo, da, c.lat, c.lon, c.tz);
+        FIVE.forEach(([k, name]) => {
+          const e = epochFor(y, mo, da, t[k], c.tz);
+          if (e > now + 60000) out.push({ t: e, name: name });
+        });
+      }
+      const mz = (MUEZZINS.find(m => m.id === c.muezzin) || MUEZZINS[0]).f.replace("audio/", "");
+      A.schedule(JSON.stringify({ alarms: out, muezzin: mz, vol: c.vol }));
+    } catch (e) {}
+  }
+  window.__noorlySync = push;
+  setTimeout(() => { try { A.askNotifications(); } catch (e) {} push(); }, 2500);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) push(); });
+  setInterval(push, 6 * 3600 * 1000);
+})();

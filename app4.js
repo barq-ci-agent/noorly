@@ -208,6 +208,7 @@ function stopAdhan() {
   if (navigator.vibrate) navigator.vibrate(0);
 }
 function playAdhan(mzId, prayerName, time) {
+  if (window.__noWebAdhan) { try { if (window.AndroidNative) AndroidNative.testAdhan(prayerName || ""); } catch (e) {} return; }
   const mz = muezzinOf(mzId || pcfg().muezzin);
   stopAdhan();
   try {

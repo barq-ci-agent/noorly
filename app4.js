@@ -140,8 +140,8 @@ function nextPrayer() {
 }
 /* ===== 2) الأذان: المؤذنون، المشغل، شاشة الأذان ===== */
 const MUEZZINS = [
-  { id: "fakhri", n: "صباح فخري", d: "أذان شامي · صوت واسع", f: "audio/adhan-fakhri.mp3" },
-  { id: "aaqib", n: "عاقب عزيز", d: "أذان عذب · تسجيل نظيف", f: "audio/adhan-aaqib.mp3" },
+  { id: "fakhri", n: "صباح فخري", d: "أذان شامي · صوت واسع", f: "audio/adhan-1.mp3" },
+  { id: "aaqib", n: "عاقب عزيز", d: "أذان عذب · تسجيل نظيف", f: "audio/adhan-2.mp3" },
   { id: "hadi", n: "أذان هادئ", d: "تسجيل استوديو هادئ", f: "audio/adhan.mp3" }
 ];
 const muezzinOf = id => MUEZZINS.find(m => m.id === id) || MUEZZINS[0];

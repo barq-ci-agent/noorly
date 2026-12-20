@@ -150,3 +150,6 @@ html[data-theme=dark] .tz-g.on{color:var(--gold2)}
 .pbig .cdn{max-width:100%}
 .pbig .adh{flex:0 0 auto;min-width:78px}
 @media (max-width:380px){.cdn{font-size:clamp(20px,6vw,30px)!important}.pbig .adh{min-width:70px}}
+.p5 a b{white-space:nowrap;font-size:clamp(11.5px,3.1vw,15px)!important;letter-spacing:0}
+.p5 a span{white-space:nowrap}
+@media (max-width:380px){.p5{gap:5px}.p5 a{padding:8px 1px}.p5 a b{font-size:11.5px!important}}

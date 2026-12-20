@@ -346,7 +346,13 @@ async function viewPrayer() {
   draw();
 }
 /* ===== 4) الأذكار ===== */
-let AZ = null; const getAz = async () => AZ || (AZ = await jget("data/azkar.json"));
+let AZ = null;
+const getAz = async () => {
+  if (AZ) return AZ;
+  const base = await jget("data/azkar.json");
+  try { const d = await jget("data/duas.json"); Object.assign(base, d); } catch (e) {}
+  AZ = base; return AZ;
+};
 async function viewAzkar(set) {
   await getMeta(); const az = await getAz(); V.name = "azkar";
   const h = new Date().getHours(); set = az[set] ? set : (h >= 4 && h < 15 ? "sabah" : h >= 15 && h < 22 ? "sabah" : "sleep");
@@ -354,9 +360,9 @@ async function viewAzkar(set) {
   topbar(title, "من حصن المسلم · اضغط على الذكر لعدّ التكرار", backBtn("#/"));
   const st = store.get("azk", {}); if (st.k !== todayKey()) { st.k = todayKey(); st.v = {}; } st.v[set] = st.v[set] || {};
   const left = i => Math.max(0, az[set].items[i].n - (st.v[set][i] || 0));
-  const tabs = [["sabah", "الصباح والمساء"], ["after", "بعد الصلاة"], ["sleep", "النوم"], ["wake", "الاستيقاظ"]];
+  const tabs = [["sabah", "الصباح والمساء"], ["after", "بعد الصلاة"], ["sleep", "النوم"], ["wake", "الاستيقاظ"], ["duas", "أدعية"]];
   $("#mn").innerHTML = `<div class="seg" style="margin-top:14px;flex-wrap:wrap">${tabs.map(([k, t]) => `<button data-z="${k}" class="${k === set ? "on" : ""}">${t}</button>`).join("")}</div>
-  <div class="cap" id="zp"></div><div class="zlist">${az[set].items.map((x, i) => `<button class="zk ${left(i) === 0 ? "done" : ""}" data-i="${i}"><div class="zt">${esc(x.t)}</div><div class="zn"><span>${left(i) === 0 ? "تم" : "المتبقي"}</span><b>${left(i) === 0 ? "✓" : AR(left(i))}</b></div></button>`).join("")}</div>${adSlot("azkar-bottom")}
+  <div class="cap" id="zp"></div><div class="zlist">${az[set].items.map((x, i) => `<button class="zk ${left(i) === 0 ? "done" : ""}" data-i="${i}"><div class="zt">${esc(x.t)}</div>${x.ref ? `<div class="zr">${esc(x.ref)}</div>` : ""}<div class="zn"><span>${left(i) === 0 ? "تم" : "المتبقي"}</span><b>${left(i) === 0 ? "✓" : AR(left(i))}</b></div></button>`).join("")}</div>${adSlot("azkar-bottom")}
   <div class="foot">المصدر: حصن المسلم (hisnmuslim.com)</div>`;
   const prog = () => { const d = az[set].items.filter((_, i) => left(i) === 0).length; $("#zp").textContent = `أتممت ${AR(d)} من ${AR(az[set].items.length)}`; }; prog();
   $$("[data-z]").forEach(b => b.onclick = () => go("#/azkar/" + b.dataset.z));
@@ -531,6 +537,18 @@ function nextOccasion() {
   const list = Object.values(out).filter(o => o.days >= 0).sort((a, b) => a.days - b.days);
   return { next: list[0], ram: out["1-9"] && { days: out["1-9"].days } };
 }
+
+/* تقدّم الأذكار لليوم (يُحسب من نفس تخزين صفحة الأذكار) */
+const AZ_TOTALS = { sabah: 24, after: 8, sleep: 13, wake: 4, duas: 20 };
+function azDone(set) {
+  const st = store.get("azk", {});
+  if (!st || st.k !== todayKey() || !st.v || !st.v[set]) return 0;
+  const done = st.v[set]; let n = 0;
+  for (const k in done) if (done[k] > 0) n++;
+  return Math.min(n, AZ_TOTALS[set] || n);
+}
+const azTotal = set => AZ_TOTALS[set] || 0;
+
 const SALAM = () => { const h = new Date().getHours(); return h < 12 ? "صباح الخير" : h < 18 ? "السلام عليكم" : "مساء الخير"; };
 function homeTop() {
   const hl = hijriLine(), tr = ptDay(), n5 = tr.slice(0, 5).filter(Boolean).length, ps = ptStats();
@@ -540,6 +558,15 @@ function homeTop() {
     <span class="logo q">نورلي</span></header>
   ${oc && oc.next ? `<a class="occ-card" href="#/calendar"><span class="oi">${svg("cal")}</span><div><b>${oc.next.days === 0 ? "اليوم: " : ""}${oc.next.n}${oc.next.days ? ` · بعد ${AR(oc.next.days)} يوم` : ""}</b><small>${AR(oc.next.d)} ${HM[oc.next.m - 1]}${oc.ram && oc.next.m !== 9 ? ` · رمضان بعد ${AR(oc.ram.days)} يوم` : ""}</small></div><span class="chip">المناسبات</span></a>` : ""}
   <section class="pcard" id="pcard"><div class="empty" style="padding:30px 10px">جارٍ حساب المواقيت...</div></section>
+  <section class="az-card">
+    <div class="az-h"><b>${svg("sun2")} الأذكار</b><a href="#/azkar">الكل ${svg("left")}</a></div>
+    <div class="az-grid">
+      <a href="#/azkar/sabah"><b>الصباح والمساء</b><small>${AR(azDone("sabah"))} من ${AR(azTotal("sabah"))}</small></a>
+      <a href="#/azkar/after"><b>بعد الصلاة</b><small>${AR(azDone("after"))} من ${AR(azTotal("after"))}</small></a>
+      <a href="#/azkar/sleep"><b>النوم</b><small>${AR(azDone("sleep"))} من ${AR(azTotal("sleep"))}</small></a>
+      <a href="#/azkar/duas"><b>أدعية</b><small>${AR(azDone("duas"))} من ${AR(azTotal("duas"))}</small></a>
+    </div>
+  </section>
   <section class="card trk" id="trk"><div class="trkh"><b>${svg("check")} صلواتك اليومية (${AR(n5)}/٥)</b><span class="bd fl">${svg("flame")} ${AR(ps.st)} يوم</span><span class="bd pt">${svg("star")} ${AR(ps.pts)} نقطة</span></div>
    <div class="trkr">${PT.map(([n], i) => `<button class="tk ${tr[i] ? "on" : ""}" data-i="${i}" aria-pressed="${!!tr[i]}"><i>${tr[i] ? svg("check") : ""}</i><span>${n}</span></button>`).join("")}</div></section>`;
 }

@@ -617,6 +617,7 @@ function homeTop() {
     <div class="hbtns"><a class="ib sq" href="#/search" aria-label="بحث">${svg("search")}</a><button class="ib sq" id="themeBtn" aria-label="تغيير المظهر">${svg(theme === "dark" ? "sun" : "moon")}</button><a class="ib sq" href="#/account" aria-label="حسابي">${Auth.s ? `<span class="av">${esc(userName().charAt(0).toUpperCase())}</span>` : svg("user")}</a></div>
     <span class="logo q">نورلي</span></header>
   ${oc && oc.next ? `<a class="occ-card" href="#/calendar"><span class="oi">${svg("cal")}</span><div><b>${oc.next.days === 0 ? "اليوم: " : ""}${oc.next.n}${oc.next.days ? ` · بعد ${AR(oc.next.days)} يوم` : ""}</b><small>${AR(oc.next.d)} ${HM[oc.next.m - 1]}${oc.ram && oc.next.m !== 9 ? ` · رمضان بعد ${AR(oc.ram.days)} يوم` : ""}</small></div><span class="chip">المناسبات</span></a>` : ""}
+  <div class="h">المواقيت</div>
   <section class="pcard" id="pcard"><div class="empty" style="padding:30px 10px">جارٍ حساب المواقيت...</div></section>
   <section class="az-card">
     <div class="az-h"><b>${svg("sun2")} الأذكار</b><a href="#/azkar">الكل ${svg("left")}</a></div>

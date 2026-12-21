@@ -244,3 +244,15 @@ html[data-theme=dark] .zr{color:var(--gold2)}
 .updbox b{font-size:14px}
 .updbox small{font-size:12px;opacity:.75}
 .updbox .btn{align-self:flex-start}
+
+/* ===== توحيد التنظيم: عنوان ثابت فوق + كروت موحدة ===== */
+:root{--r:18px;--gutter:14px}
+#hd{position:sticky;top:0;z-index:30}
+#hd .top{padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));min-height:56px;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+#hd .top h1{font-size:17px;font-weight:600;line-height:1.25}
+#hd .top h1 .sub{font-size:11.5px;font-weight:400;opacity:.72;margin-top:2px}
+#mn{padding-bottom:calc(var(--tabh,64px) + 26px)}
+.card,.pcard,.az-card,.mood-card,.trk,.dlcard,.off,.updbox,.mood-v,.spaces .sp,.list,.rcard,.stile{border-radius:var(--r)}
+.h{margin:22px var(--gutter) 8px;font-size:12.5px;font-weight:600;letter-spacing:.2px}
+#mn > .card,#mn > .pcard,#mn > .az-card,#mn > .mood-card,#mn > .trk,#mn > .dlcard,#mn > .grid2,#mn > .list,#mn > .off{margin-left:var(--gutter);margin-right:var(--gutter)}
+.mood-card,.az-card,.trk,.pcard{padding:15px 16px}

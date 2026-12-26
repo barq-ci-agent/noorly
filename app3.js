@@ -9,7 +9,7 @@ async function viewAccount() {
    <div class="h">الورد والتذكير</div>
    <div class="form">
      <label>الورد اليومي (صفحات)<input id="wg" type="number" min="1" max="60" value="${w.goal}"></label>
-     <label>وقت التذكير<input id="wt" type="time" value="${w.time}"></label>
+     <label>وقت التذكير<button type="button" class="tin tpb" id="wt" data-t="${w.time}">${t12(w.time)}</button></label>
    </div>
    <label class="chk"><input type="checkbox" id="wn" ${w.notify ? "checked" : ""}> تفعيل إشعارات التذكير بالورد والمحفوظ</label>
    <div class="cap" id="wnote">${("Notification" in window) ? "تصل الإشعارات عندما يكون الموقع أو التطبيق المثبّت مفتوحاً في الخلفية." : "هذا المتصفح لا يدعم الإشعارات. سيظهر التذكير داخل الموقع."}</div>
@@ -20,7 +20,9 @@ async function viewAccount() {
    <div id="nupd2"></div>`;
   const legal = `<div class="cap" style="margin:14px 0 0"><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a></div>`;
   const saveSettings = () => {
-    $("#wg").onchange = $("#wt").onchange = () => { const c = wird(); c.goal = clamp(+$("#wg").value || 4, 1, 60); c.time = $("#wt").value || "05:30"; store.set("wird", c); toast("تم الحفظ"); };
+    const saveWird = () => { const c = wird(); c.goal = clamp(+$("#wg").value || 4, 1, 60); c.time = $("#wt").dataset.t || "05:30"; store.set("wird", c); toast("تم الحفظ"); };
+    $("#wg").onchange = saveWird;
+    $("#wt").onclick = () => timeSheet($("#wt").dataset.t, v => { $("#wt").dataset.t = v; $("#wt").textContent = t12(v); saveWird(); });
     $("#dk").onchange = () => toggleTheme();
     $("#wn").onchange = async e => {
       const c = wird();
